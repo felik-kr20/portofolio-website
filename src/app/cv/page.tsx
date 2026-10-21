@@ -1,6 +1,6 @@
 ﻿'use client';
 
-import { useState } from 'react';
+import { useState, useEffect, useRef } from 'react';
 import './cv.css';
 import { Printer } from 'lucide-react';
 import { CVEmailModal } from '@/components/ui/CVEmailModal';
@@ -102,10 +102,73 @@ const experiences = [
 
 export default function CVPage() {
   const [isModalOpen, setIsModalOpen] = useState(false);
+  // Track whether recruiter has already submitted the form this session
+  const [formSubmitted, setFormSubmitted] = useState(false);
+  const pendingPrintRef = useRef(false);
+
+  // Called by CVEmailModal after successful form submit
+  const handleFormSuccess = () => {
+    setFormSubmitted(true);
+    // Unlock print by adding class to body
+    document.body.classList.add('cv-unlocked');
+    // Trigger print after modal closes (400ms for close animation)
+    pendingPrintRef.current = true;
+    setTimeout(() => {
+      if (pendingPrintRef.current) {
+        pendingPrintRef.current = false;
+        window.print();
+      }
+    }, 400);
+  };
+
+  // Gate all print attempts through form
+  const requestPrint = () => {
+    if (formSubmitted) {
+      document.body.classList.add('cv-unlocked');
+      window.print();
+    } else {
+      setIsModalOpen(true);
+    }
+  };
+
+  // Block Ctrl+P and redirect through form gate
+  useEffect(() => {
+    const block = (e: KeyboardEvent) => {
+      if ((e.ctrlKey || e.metaKey) && e.key === 'p') {
+        e.preventDefault();
+        e.stopImmediatePropagation();
+        requestPrint();
+      }
+    };
+    window.addEventListener('keydown', block, true);
+    return () => window.removeEventListener('keydown', block, true);
+  });
+
+  // Ensure cv-unlocked is removed after print dialog closes
+  useEffect(() => {
+    const afterPrint = () => {
+      // Keep cv-unlocked if form was submitted (allow re-print)
+      // but remove if someone bypassed the gate somehow
+      if (!formSubmitted) {
+        document.body.classList.remove('cv-unlocked');
+      }
+    };
+    window.addEventListener('afterprint', afterPrint);
+    return () => window.removeEventListener('afterprint', afterPrint);
+  }, [formSubmitted]);
+
+  // Cleanup on unmount
+  useEffect(() => {
+    return () => { document.body.classList.remove('cv-unlocked'); };
+  }, []);
 
   return (
     <>
-      <CVEmailModal isOpen={isModalOpen} onClose={() => setIsModalOpen(false)} />
+      <CVEmailModal
+        isOpen={isModalOpen}
+        onClose={() => setIsModalOpen(false)}
+        onFormSuccess={handleFormSuccess}
+      />
 
       {/* ── Toolbar (hidden on print) ── */}
       <div className="no-print" style={{
@@ -123,10 +186,10 @@ export default function CVPage() {
         </a>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <span style={{ fontSize: '13px', color: '#94a3b8' }}>
-            Klik tombol &#8594; pilih <strong style={{ color: '#334155' }}>Save as PDF</strong>
+            {formSubmitted ? 'Siap dicetak / disimpan sebagai PDF' : 'Isi form untuk download CV'}
           </span>
           <button
-            onClick={() => setIsModalOpen(true)}
+            onClick={requestPrint}
             style={{
               display: 'inline-flex', alignItems: 'center', gap: '8px',
               padding: '9px 20px', borderRadius: '10px', border: 'none',
@@ -264,20 +327,14 @@ export default function CVPage() {
             <p className="section-title">KETERAMPILAN</p>
             <hr className="section-divider" />
             <div className="two-col">
-              {/* Soft Skills */}
               <div>
-                <p style={{ fontSize: '10.5pt', fontWeight: 700, color: '#111', marginBottom: '5px' }}>
-                  Soft Skill
-                </p>
+                <p style={{ fontSize: '10.5pt', fontWeight: 700, color: '#111', marginBottom: '5px' }}>Soft Skill</p>
                 {softSkills.map((skill, i) => (
                   <p key={i} className="skill-item">{skill}</p>
                 ))}
               </div>
-              {/* Hard Skills */}
               <div>
-                <p style={{ fontSize: '10.5pt', fontWeight: 700, color: '#111', marginBottom: '5px' }}>
-                  Hard Skill
-                </p>
+                <p style={{ fontSize: '10.5pt', fontWeight: 700, color: '#111', marginBottom: '5px' }}>Hard Skill</p>
                 {hardSkills.map((skill, i) => (
                   <p key={i} className="skill-item">{skill}</p>
                 ))}

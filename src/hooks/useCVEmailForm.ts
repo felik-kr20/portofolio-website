@@ -49,7 +49,6 @@ export function useCVEmailForm(onSuccess?: () => void) {
 
   const handleSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
-
     const ve = validate(fields);
     if (Object.keys(ve).length > 0) { setErrors(ve); return; }
 
@@ -57,7 +56,8 @@ export function useCVEmailForm(onSuccess?: () => void) {
     setErrorMessage('');
 
     try {
-      const res = await fetch('/api/send-cv', {
+      // Save recruiter data to Supabase
+      const res = await fetch('/api/cv-request', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
@@ -68,10 +68,9 @@ export function useCVEmailForm(onSuccess?: () => void) {
         }),
       });
 
-      const json = await res.json();
-
-      if (!res.ok || !json.ok) {
-        throw new Error(json.error ?? 'Gagal mengirim CV.');
+      if (!res.ok) {
+        const json = await res.json().catch(() => ({}));
+        throw new Error(json.error ?? 'Gagal menyimpan data.');
       }
 
       setStatus('success');
@@ -80,9 +79,7 @@ export function useCVEmailForm(onSuccess?: () => void) {
     } catch (err) {
       setStatus('error');
       setErrorMessage(
-        err instanceof Error
-          ? err.message
-          : 'Gagal mengirim CV. Silakan coba lagi atau hubungi langsung via felik103@gmail.com.'
+        err instanceof Error ? err.message : 'Terjadi kesalahan. Silakan coba lagi.'
       );
     }
   };

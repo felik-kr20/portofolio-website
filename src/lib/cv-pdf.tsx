@@ -1,6 +1,6 @@
 ﻿import { PDFDocument, rgb, StandardFonts } from 'pdf-lib';
 
-// ─── Data ─────────────────────────────────────────────────────────────────────
+// ─── Shared CV data (identical to cv/page.tsx) ────────────────────────────────
 const softSkills = [
   'Manajemen waktu dan penentuan prioritas kerja',
   'Komunikasi efektif dengan user, client, dan tim',
@@ -31,14 +31,14 @@ const hardSkills = [
 
 const certifications = [
   {
-    issuer: 'Balai Pelatihan dan Pengembangan Teknologi Informasi dan Komunikasi',
+    issuer: 'Balai Pelatihan dan Pengembangan Teknologi dan Komunikasi',
     items: [{ name: 'Skema Teknisi Utama Jaringan Komputer', date: '2-4 Mei 2018' }],
   },
   {
     issuer: 'Cisco Networking Academy',
     items: [
-      { name: 'CCNA: Introduction to Network', date: '3 Agustus 2018' },
-      { name: 'CCNA: Routing and Switching Essentials', date: '6 Februari 2019' },
+      { name: 'CCNA Routing and Switching Introduction to Network', date: '3 Agustus 2018' },
+      { name: 'CCNA Routing and Switching Essentials', date: '6 Februari 2019' },
       { name: 'CCNA Security', date: '18 Agustus 2020' },
     ],
   },
@@ -48,219 +48,290 @@ const experiences = [
   {
     title: 'IT Service Staff',
     company: 'PT Sentra Inovasi Solusindo',
-    period: 'Oktober 2023 - April 2027',
+    period: 'Oktober 2023 – April 2027',
     items: [
-      'Memberikan dukungan teknis untuk perangkat PC, laptop, dan printer',
-      'Menyiapkan dan konfigurasi perangkat pendukung operasional kerja',
-      'Testing dan QA aplikasi Kasir, HRMS, TMS, dan aplikasi Sales',
-      'Setup & PIC aplikasi HRMS untuk PT Thai Makmur dan PT Tri Boga Abadi',
-      'Setup aplikasi kasir (Vireo POS) dan training kepada customer/client',
-      'PIC Project TMS (Tracking Management System) di PT Dino Logistics Perkasa',
-      'PIC Project Petty Cash System di PT Dino Logistics Perkasa',
-      'PIC Project Website System di PT Dino Logistics Perkasa',
-      'Testing aplikasi Visualization Sequence Stacking for Big Part (PT Toyota)',
-      'PIC Project platform Messaging Channel',
-      'PIC Project platform Bonusmu.id untuk PT Bintang Mahameru Utama',
-      'Standby Call Center dan Host to Host monitoring dan support sistem',
+      'Memberikan dukungan teknis (service) untuk perangkat PC, laptop, dan printer',
+      'Menyiapkan dan melakukan konfigurasi perangkat pendukung operasional kerja',
+      'Melakukan testing dan quality assurance aplikasi Kasir, HRMS, TMS, dan aplikasi Sales',
+      'Melakukan setup serta menjadi PIC aplikasi HRMS untuk PT Thai Makmur dan PT Tri Boga Abadi',
+      'Melakukan setup aplikasi kasir (Vireo POS) untuk customer UMKM dan memberikan training kepada customer/client',
+      'Menjadi PIC Project aplikasi TMS (Tracking Management System) di PT Dino Logistics Perkasa',
+      'Menjadi PIC Project aplikasi Petty Cash System di PT Dino Logistics Perkasa',
+      'Menjadi PIC Project Website System di PT Dino Logistics Perkasa',
+      'Melakukan testing dan implementasi proyek aplikasi Visualization Sequence Stacking for Big Part untuk PT Toyota',
+      'Menjadi PIC Project aplikasi platform Messaging Channel',
+      'Menjadi PIC Project aplikasi platform Bonusmu.id untuk PT Bintang Mahameru Utama',
+      'Melakukan standby sebagai Call Center dan Host to Host untuk monitoring dan support sistem',
     ],
   },
   {
     title: 'IT Staff',
     company: 'PT Leader IT Service Solutions',
-    period: 'Januari 2023 - Juli 2023',
+    period: 'Januari 2023 – Juli 2023',
     items: [
-      'Bertugas di area pertambangan batu bara KPC Kalimantan Timur',
+      'Bertugas di area pertambangan batu bara milik KPC Kalimantan Timur',
       'Melakukan instalasi UMPC pada unit kendaraan berat',
-      'Pengecekan perangkat secara berkala',
-      'Troubleshooting kendala pada perangkat',
+      'Melakukan pengecekan perangkat secara berkala',
+      'Melakukan troubleshooting jika terjadi kendala pada perangkat',
     ],
   },
   {
     title: 'IT Support',
     company: 'PT Lintas Teknologi Indonesia',
-    period: 'Juni 2021 - Oktober 2021',
+    period: 'Juni 2021 – Oktober 2021',
     items: [
-      'IT Support di PT Lintas Teknologi Indonesia',
-      'Implementasi security software Carbon Black EDR pada perangkat PT Telkomsel',
+      'Bertugas sebagai IT Support di PT Lintas Teknologi Indonesia',
+      'Melakukan implementasi security software Carbon Black EDR (APP/CTR) pada perangkat PT Telkomsel',
       'Membuat laporan pekerjaan harian tim IT',
     ],
   },
   {
     title: 'Magang',
     company: 'Kementerian Perindustrian',
-    period: 'Agustus 2019 - September 2019',
+    period: 'Agustus 2019 – September 2019',
     items: [
-      'Dukungan administratif dan operasional kantor',
-      'Pengecekan serta input data ke dalam database',
+      'Memberikan dukungan administratif dan operasional kantor',
+      'Melakukan pengecekan serta input data ke dalam database',
     ],
   },
 ];
 
-// ─── Helper: draw text with word-wrap returning new Y ─────────────────────────
-function drawWrapped(
-  page: ReturnType<PDFDocument['addPage']>,
+// ─── Layout constants ─────────────────────────────────────────────────────────
+const W  = 595.28;
+const H  = 841.89;
+const ML = 45;
+const MR = 45;
+const MT = 36;
+const MB = 36;
+const TW = W - ML - MR;
+
+const FS_BODY   = 8.5;
+const FS_SMALL  = 8;
+const FS_SEC    = 9;
+const FS_JOB    = 9;
+const LH_BODY   = 12.5;
+const LH_BULLET = 12;
+
+// ─── Helper: wrap text into lines ────────────────────────────────────────────
+function wrapText(
   text: string,
-  x: number, y: number,
-  maxWidth: number, fontSize: number,
-  font: Awaited<ReturnType<PDFDocument['embedFont']>>,
-  color = rgb(0.13, 0.13, 0.13),
-  lineHeight = 1.45,
-): number {
+  maxWidth: number,
+  fontSize: number,
+  font: { widthOfTextAtSize: (t: string, s: number) => number }
+): string[] {
   const words = text.split(' ');
-  let line = '';
-  let curY = y;
-  const lh = fontSize * lineHeight;
+  const lines: string[] = [];
+  let current = '';
   for (const word of words) {
-    const test = line ? `${line} ${word}` : word;
-    const w = font.widthOfTextAtSize(test, fontSize);
-    if (w > maxWidth && line) {
-      page.drawText(line, { x, y: curY, size: fontSize, font, color });
-      curY -= lh;
-      line = word;
+    const test = current ? current + ' ' + word : word;
+    if (font.widthOfTextAtSize(test, fontSize) > maxWidth && current) {
+      lines.push(current);
+      current = word;
     } else {
-      line = test;
+      current = test;
     }
   }
-  if (line) {
-    page.drawText(line, { x, y: curY, size: fontSize, font, color });
-    curY -= lh;
-  }
-  return curY;
+  if (current) lines.push(current);
+  return lines;
+}
+
+// ─── Height estimators ────────────────────────────────────────────────────────
+function bulletHeight(
+  text: string,
+  maxWidth: number,
+  fontSize: number,
+  font: { widthOfTextAtSize: (t: string, s: number) => number }
+): number {
+  const lines = wrapText(text, maxWidth, fontSize, font);
+  return lines.length * LH_BULLET;
 }
 
 // ─── Main generator ───────────────────────────────────────────────────────────
 export async function generateCVPdf(): Promise<Uint8Array> {
-  const doc   = await PDFDocument.create();
-  const bold  = await doc.embedFont(StandardFonts.HelveticaBold);
-  const reg   = await doc.embedFont(StandardFonts.Helvetica);
+  const doc  = await PDFDocument.create();
+  const bold = await doc.embedFont(StandardFonts.HelveticaBold);
+  const reg  = await doc.embedFont(StandardFonts.Helvetica);
 
-  const W = 595.28; // A4 width pt
-  const H = 841.89; // A4 height pt
-  const ML = 48, MR = 48, MT = 40, MB = 40;
-  const TW = W - ML - MR; // text width
+  const black = rgb(0.07, 0.07, 0.07);
+  const dark  = rgb(0.2,  0.2,  0.2);
+  const gray  = rgb(0.4,  0.4,  0.4);
+  const lgray = rgb(0.55, 0.55, 0.55);
 
   let page = doc.addPage([W, H]);
   let y = H - MT;
 
-  const black  = rgb(0.07, 0.07, 0.07);
-  const gray   = rgb(0.4, 0.4, 0.4);
-  const lgray  = rgb(0.6, 0.6, 0.6);
-  const indigo = rgb(0.31, 0.27, 0.9);
-
-  // ensure new page when needed
-  const ensurePage = (needed: number) => {
-    if (y - needed < MB) {
-      page = doc.addPage([W, H]);
-      y = H - MT;
-    }
+  // ── Page management ──────────────────────────────────────────────────────────
+  const newPage = () => {
+    page = doc.addPage([W, H]);
+    y = H - MT;
   };
 
-  // section title helper
+  const ensureSpace = (needed: number) => {
+    if (y - needed < MB) newPage();
+  };
+
+  // ── Draw helpers ─────────────────────────────────────────────────────────────
+  const text = (
+    t: string, x: number, yPos: number, sz: number,
+    font: typeof bold, color = black
+  ) => page.drawText(t, { x, y: yPos, size: sz, font, color });
+
+  const drawWrappedBullet = (
+    str: string, x: number, indentX: number, maxW: number
+  ) => {
+    const lines = wrapText(str, maxW, FS_BODY, reg);
+    ensureSpace(lines.length * LH_BULLET + 2);
+    // bullet dot on first line
+    text('•', x, y, FS_BODY, reg, dark);
+    lines.forEach((line, i) => {
+      text(line, indentX, y, FS_BODY, reg, black);
+      if (i < lines.length - 1) y -= LH_BULLET;
+    });
+    y -= LH_BULLET;
+  };
+
   const drawSection = (title: string) => {
-    ensurePage(24);
+    ensureSpace(20);
+    y -= 6;
+    text(title, ML, y, FS_SEC, bold, black);
+    y -= 3;
+    page.drawLine({
+      start: { x: ML, y }, end: { x: W - MR, y },
+      thickness: 0.75, color: dark,
+    });
     y -= 8;
-    page.drawText(title, { x: ML, y, size: 9, font: bold, color: black });
-    y -= 4;
-    page.drawLine({ start: { x: ML, y }, end: { x: W - MR, y }, thickness: 0.8, color: rgb(0.2,0.2,0.2) });
-    y -= 7;
   };
 
-  // ── HEADER ──
-  const nameW = bold.widthOfTextAtSize('FELIK KRISWANTO', 16);
-  page.drawText('FELIK KRISWANTO', { x: (W - nameW) / 2, y, size: 16, font: bold, color: black });
-  y -= 18;
-  const titleStr = 'IT Support & Technical Support Specialist';
-  const titleW = reg.widthOfTextAtSize(titleStr, 10);
-  page.drawText(titleStr, { x: (W - titleW) / 2, y, size: 10, font: reg, color: gray });
-  y -= 14;
-  const contact = 'Felik103@gmail.com  |  +62 899-7671-236  |  Bekasi, Jawa Barat, Indonesia';
-  const contactW = reg.widthOfTextAtSize(contact, 8.5);
-  page.drawText(contact, { x: (W - contactW) / 2, y, size: 8.5, font: reg, color: lgray });
-  y -= 14;
+  // ── HEADER ───────────────────────────────────────────────────────────────────
+  const name = 'FELIK KRISWANTO';
+  const nameW = bold.widthOfTextAtSize(name, 16);
+  text(name, (W - nameW) / 2, y, 16, bold, black);
+  y -= 17;
 
-  // ── RINGKASAN PROFIL ──
+  const sub = 'IT Support & Technical Support Specialist';
+  const subW = reg.widthOfTextAtSize(sub, 10);
+  text(sub, (W - subW) / 2, y, 10, reg, gray);
+  y -= 13;
+
+  const contact = 'Felik103@gmail.com  |  +62 899-7671-236  |  Bekasi, Jawa Barat, Indonesia';
+  const contactW = reg.widthOfTextAtSize(contact, FS_SMALL);
+  text(contact, (W - contactW) / 2, y, FS_SMALL, reg, lgray);
+  y -= 16;
+
+  // ── RINGKASAN PROFIL ──────────────────────────────────────────────────────────
   drawSection('RINGKASAN PROFIL');
-  const summary = 'Profesional IT Support dengan pengalaman lebih dari 4 tahun sebagai IT Service Staff dan IT Support, dengan keahlian dalam technical support, implementasi sistem, testing aplikasi, serta penanganan project seperti HRMS, POS/Kasir, TMS, dan Website System. Lulusan S1 Teknik Informatika (Networking) STMIK Nusa Mandiri Jakarta IPK 3,61. Pribadi yang jujur, teliti, bertanggung jawab, komunikatif, dan adaptif.';
-  y = drawWrapped(page, summary, ML, y, TW, 8.5, reg, black);
+  const summaryLines = wrapText(
+    'Profesional IT Support dengan pengalaman lebih dari 4 tahun di bidang IT sebagai IT Service Staff dan IT Support, dengan keahlian dalam technical support, implementasi sistem, testing aplikasi, serta penanganan project aplikasi seperti HRMS, POS/Kasir, TMS, dan Website System. Berpengalaman sebagai PIC project dan aplikasi, melakukan troubleshooting perangkat dan sistem, serta memberikan training kepada user dan client. Lulusan S1 Teknik Informatika konsentrasi Networking dari STMIK Nusa Mandiri Jakarta dengan IPK 3,61. Pribadi yang jujur, teliti, bertanggung jawab, komunikatif, dan adaptif terhadap teknologi baru.',
+    TW, FS_BODY, reg
+  );
+  summaryLines.forEach(line => {
+    text(line, ML, y, FS_BODY, reg, black);
+    y -= LH_BODY;
+  });
   y -= 2;
 
-  // ── PENGALAMAN KERJA ──
+  // ── PENGALAMAN KERJA ──────────────────────────────────────────────────────────
   drawSection('PENGALAMAN KERJA');
+  const bulletIndent = ML + 12;
+  const bulletWidth  = TW - 12;
+
   for (const exp of experiences) {
-    ensurePage(30);
-    const jobLine = `${exp.title},  ${exp.company}`;
-    const periodW = reg.widthOfTextAtSize(exp.period, 8);
-    page.drawText(jobLine, { x: ML, y, size: 8.5, font: bold, color: black });
-    page.drawText(exp.period, { x: W - MR - periodW, y, size: 8, font: reg, color: lgray });
-    y -= 11;
+    // Estimate height needed for this entry
+    const bulletsTotalH = exp.items.reduce((sum, item) => {
+      const lines = wrapText(item, bulletWidth, FS_BODY, reg);
+      return sum + lines.length * LH_BULLET;
+    }, 0);
+    ensureSpace(LH_BODY + bulletsTotalH + 6);
+
+    // Job header row
+    const jobLabel = exp.title + ',  ' + exp.company;
+    const periodW  = reg.widthOfTextAtSize(exp.period, FS_SMALL);
+    text(jobLabel, ML, y, FS_JOB, bold, black);
+    text(exp.period, W - MR - periodW, y, FS_SMALL, reg, lgray);
+    y -= LH_BODY;
+
+    // Bullet items
     for (const item of exp.items) {
-      ensurePage(12);
-      page.drawText('•', { x: ML + 4, y, size: 8.5, font: reg, color: black });
-      y = drawWrapped(page, item, ML + 14, y, TW - 14, 8.5, reg, black);
+      drawWrappedBullet(item, ML + 2, bulletIndent, bulletWidth);
     }
     y -= 3;
   }
 
-  // ── PENDIDIKAN ──
+  // ── PENDIDIKAN ───────────────────────────────────────────────────────────────
   drawSection('PENDIDIKAN');
-  const edu = [
-    { title: 'S1 Teknik Informatika (Networking),  STMIK Nusa Mandiri Jakarta', period: '2016-2020', note: 'IPK: 3,61' },
-    { title: 'SMK Teknik Komputer dan Jaringan,  SMK Tinta Emas Indonesia', period: '2013-2016' },
-    { title: 'SMP Negeri 10 Kota Bekasi', period: '2010-2013' },
-    { title: 'SD Negeri Padurenan 1, Bekasi', period: '2004-2010' },
+  const eduEntries = [
+    { label: 'S1 Teknik Informatika (Networking),  STMIK Nusa Mandiri Jakarta', period: '2016–2020', note: 'IPK: 3,61' },
+    { label: 'SMK Teknik Komputer dan Jaringan,  SMK Tinta Emas Indonesia',     period: '2013–2016' },
+    { label: 'SMP Negeri 10 Kota Bekasi,  Kota Bekasi, Jawa Barat',             period: '2010–2013' },
+    { label: 'SD Negeri Padurenan 1,  Bekasi, Jawa Barat',                      period: '2004–2010' },
   ];
-  for (const e of edu) {
-    ensurePage(20);
-    const pw = reg.widthOfTextAtSize(e.period, 8);
-    page.drawText(e.title, { x: ML, y, size: 8.5, font: bold, color: black });
-    page.drawText(e.period, { x: W - MR - pw, y, size: 8, font: reg, color: lgray });
-    y -= 11;
+  for (const e of eduEntries) {
+    ensureSpace(e.note ? 26 : 14);
+    const pw = reg.widthOfTextAtSize(e.period, FS_SMALL);
+    text(e.label,  ML,          y, FS_JOB,   bold, black);
+    text(e.period, W - MR - pw, y, FS_SMALL, reg,  lgray);
+    y -= LH_BODY;
     if (e.note) {
-      page.drawText(e.note, { x: ML + 8, y, size: 8, font: reg, color: gray });
-      y -= 11;
+      text(e.note, ML + 8, y, FS_SMALL, reg, gray);
+      y -= LH_BODY;
     }
   }
   y -= 2;
 
-  // ── SERTIFIKASI ──
+  // ── SERTIFIKASI ───────────────────────────────────────────────────────────────
   drawSection('SERTIFIKASI');
   for (const group of certifications) {
-    ensurePage(20);
-    page.drawText(group.issuer, { x: ML, y, size: 8.5, font: bold, color: black });
-    y -= 11;
+    ensureSpace(14 + group.items.length * LH_BULLET);
+    text(group.issuer, ML, y, FS_BODY, bold, black);
+    y -= LH_BODY;
     for (const item of group.items) {
-      ensurePage(12);
-      page.drawText('•', { x: ML + 4, y, size: 8.5, font: reg, color: black });
-      page.drawText(`${item.name} — ${item.date}`, { x: ML + 14, y, size: 8.5, font: reg, color: black });
-      y -= 11;
+      ensureSpace(LH_BULLET);
+      const certLine = item.name + '  —  ' + item.date;
+      text('•', ML + 2,  y, FS_BODY, reg, dark);
+      text(certLine,     ML + 12, y, FS_BODY, reg, black);
+      y -= LH_BULLET;
     }
     y -= 3;
   }
 
-  // ── KETERAMPILAN ──
+  // ── KETERAMPILAN (2 columns) ──────────────────────────────────────────────────
   drawSection('KETERAMPILAN');
-  ensurePage(20);
-  const colW = (TW - 20) / 2;
-  page.drawText('Soft Skill', { x: ML, y, size: 9, font: bold, color: black });
-  page.drawText('Hard Skill', { x: ML + colW + 20, y, size: 9, font: bold, color: black });
-  y -= 12;
 
-  const maxRows = Math.max(softSkills.length, hardSkills.length);
-  for (let i = 0; i < maxRows; i++) {
-    ensurePage(12);
+  const colGap  = 16;
+  const colW    = (TW - colGap) / 2;
+  const col2X   = ML + colW + colGap;
+
+  // Column headers
+  ensureSpace(14);
+  text('Soft Skill', ML,    y, FS_JOB, bold, black);
+  text('Hard Skill', col2X, y, FS_JOB, bold, black);
+  y -= 13;
+
+  const maxSkills = Math.max(softSkills.length, hardSkills.length);
+  for (let i = 0; i < maxSkills; i++) {
+    ensureSpace(LH_BULLET + 2);
+
     if (softSkills[i]) {
-      page.drawText('•', { x: ML + 4, y, size: 8.5, font: reg, color: black });
-      page.drawText(softSkills[i], { x: ML + 12, y, size: 8.5, font: reg, color: black });
+      const sLines = wrapText(softSkills[i], colW - 12, FS_BODY, reg);
+      text('•', ML + 2, y, FS_BODY, reg, dark);
+      sLines.forEach((line, li) => {
+        text(line, ML + 12, y, FS_BODY, reg, black);
+        if (li < sLines.length - 1) y -= LH_BULLET;
+      });
     }
+
     if (hardSkills[i]) {
-      page.drawText('•', { x: ML + colW + 24, y, size: 8.5, font: reg, color: black });
-      const hw = hardSkills[i];
-      page.drawText(hw.length > 38 ? hw.slice(0, 36) + '...' : hw, { x: ML + colW + 32, y, size: 8.5, font: reg, color: black });
+      const hLines = wrapText(hardSkills[i], colW - 12, FS_BODY, reg);
+      // reset y to row start for right column
+      const rowY = y;
+      text('•', col2X + 2, rowY, FS_BODY, reg, dark);
+      hLines.forEach((line, li) => {
+        text(line, col2X + 12, rowY - li * LH_BULLET, FS_BODY, reg, black);
+      });
     }
-    y -= 12;
+
+    y -= LH_BULLET + 1;
   }
 
-  void indigo; // suppress unused warning
-  const bytes = await doc.save();
-  return bytes;
+  return await doc.save();
 }

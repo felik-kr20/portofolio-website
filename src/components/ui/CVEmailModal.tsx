@@ -1,23 +1,25 @@
 ﻿'use client';
 
 import { useEffect, useRef } from 'react';
-import { X, Send, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
+import { X, Download, CheckCircle, AlertCircle, Loader2 } from 'lucide-react';
 import { useCVEmailForm } from '@/hooks/useCVEmailForm';
 
 interface CVEmailModalProps {
   isOpen: boolean;
   onClose: () => void;
+  onFormSuccess?: () => void;
 }
 
-export function CVEmailModal({ isOpen, onClose }: CVEmailModalProps) {
+export function CVEmailModal({ isOpen, onClose, onFormSuccess }: CVEmailModalProps) {
   const autoCloseTimer = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const { fields, errors, status, errorMessage, handleChange, handleSubmit, reset } =
     useCVEmailForm(() => {
-      // Auto-close 3 seconds after success
+      // Notify parent then auto-close
+      onFormSuccess?.();
       autoCloseTimer.current = setTimeout(() => {
         handleClose();
-      }, 3000);
+      }, 1500);
     });
 
   // Cleanup timer on unmount
@@ -144,11 +146,10 @@ export function CVEmailModal({ isOpen, onClose }: CVEmailModalProps) {
                 id="cv-modal-title"
                 style={{ fontSize: '18px', fontWeight: 700, color: '#111', marginBottom: '8px' }}
               >
-                Permintaan Diterima!
+                Data Tersimpan!
               </h2>
               <p style={{ fontSize: '14px', color: '#64748b', lineHeight: 1.6 }}>
-                Data Anda sudah tersimpan. CV akan segera dikirim ke email Anda.
-                Modal ini akan tertutup otomatis.
+                Data Anda berhasil disimpan. Dialog cetak akan segera muncul — pilih <strong>Save as PDF</strong> untuk menyimpan CV.
               </p>
             </div>
           </div>
@@ -160,10 +161,10 @@ export function CVEmailModal({ isOpen, onClose }: CVEmailModalProps) {
                 id="cv-modal-title"
                 style={{ fontSize: '20px', fontWeight: 700, color: '#111', marginBottom: '6px' }}
               >
-                Kirim CV ke Email Anda
+                Download CV Felik Kriswanto
               </h2>
               <p style={{ fontSize: '13px', color: '#64748b', lineHeight: 1.5 }}>
-                Isi form di bawah dan CV Felik akan dikirim langsung ke email Anda.
+                Isi form di bawah untuk mengakses CV Felik dalam format PDF.
               </p>
             </div>
 
@@ -300,8 +301,8 @@ export function CVEmailModal({ isOpen, onClose }: CVEmailModalProps) {
                   </>
                 ) : (
                   <>
-                    <Send size={16} />
-                    Kirim CV ke Email Saya
+                    <Download size={16} />
+                    Download CV
                   </>
                 )}
               </button>

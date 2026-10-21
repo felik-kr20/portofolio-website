@@ -60,10 +60,27 @@ body {
 .no-print { display: block; }
 
 @media print {
-  .no-print  { display: none !important; }
-  body       { background: white !important; }
-  .cv-page   { padding: 10mm 16mm 8mm; width: 100%; box-shadow: none !important; }
-  @page      { margin: 0; size: A4 portrait; }
+  .no-print { display: none !important; }
+  @page     { margin: 0; size: A4 portrait; }
+
+  /* Default: hide CV content when printing (klik kanan → cetak will print blank) */
+  body .cv-page {
+    visibility: hidden !important;
+  }
+
+  /* Only show CV when form has been submitted (body.cv-unlocked) */
+  body.cv-unlocked {
+    background: white !important;
+  }
+  body.cv-unlocked .cv-page {
+    visibility: visible !important;
+    padding: 10mm 16mm 8mm;
+    width: 100%;
+    box-shadow: none !important;
+  }
+  body.cv-unlocked .cv-page * {
+    visibility: visible !important;
+  }
 }
 
 /* ── Legacy class aliases (backward compat) ── */

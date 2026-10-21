@@ -10,6 +10,7 @@ import {
 import Image from 'next/image';
 import Link from 'next/link';
 import { usePageView, trackClick } from '@/hooks/useTracker';
+import { CVEmailModal } from '@/components/ui/CVEmailModal';
 
 const fadeUp = {
   hidden: { opacity: 0, y: 24 },
