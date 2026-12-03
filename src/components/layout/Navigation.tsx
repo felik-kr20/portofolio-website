@@ -1,26 +1,33 @@
 'use client';
 
-import { useState } from 'react';
-import { motion, AnimatePresence } from 'framer-motion';
+import { useState, useEffect } from 'react';
+import { AnimatePresence, motion } from 'framer-motion';
 import { Menu, X } from 'lucide-react';
 import { useActiveSection } from '@/hooks/useActiveSection';
 
 const NAV_LINKS = [
-  { label: 'ABOUT',      href: '#about' },
-  { label: 'SKILLS',     href: '#skills' },
-  { label: 'EXPERIENCE', href: '#experience' },
-  { label: 'PROJECTS',   href: '#projects' },
+  { label: 'About',      href: '#about' },
+  { label: 'Skills',     href: '#skills' },
+  { label: 'Experience', href: '#experience' },
+  { label: 'Projects',   href: '#projects' },
   { label: 'QA',         href: '#qa' },
-  { label: 'CONTACT',    href: '#contact' },
+  { label: 'Contact',    href: '#contact' },
 ] as const;
 
 const SECTION_IDS = NAV_LINKS.map(l => l.href.slice(1));
 
 export function Navigation() {
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [scrolled, setScrolled]     = useState(false);
   const activeSection = useActiveSection(SECTION_IDS);
 
-  const handleNavClick = (href: string) => {
+  useEffect(() => {
+    const onScroll = () => setScrolled(window.scrollY > 10);
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
+  }, []);
+
+  const scrollTo = (href: string) => {
     setMobileOpen(false);
     const id = href === '#hero' ? 'hero' : href.slice(1);
     document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
@@ -28,70 +35,92 @@ export function Navigation() {
 
   return (
     <header
-      className="fixed top-0 left-0 right-0 z-50"
+      className="fixed top-0 left-0 right-0 z-50 transition-shadow duration-300"
       style={{
-        background: 'rgba(11, 18, 32, 0.92)',
-        backdropFilter: 'blur(12px)',
-        WebkitBackdropFilter: 'blur(12px)',
-        borderBottom: '1px solid rgba(255,255,255,0.05)',
+        background: '#ffffff',
+        borderBottom: '1px solid #E2E8F0',
+        boxShadow: scrolled ? '0 2px 12px rgba(0,0,0,0.07)' : 'none',
       }}
     >
       <div className="max-w-7xl mx-auto px-6 lg:px-8">
-        <div className="flex h-16 items-center justify-between">
+        <div className="flex h-16 items-center justify-between gap-8">
 
-          {/* Logo — monogram + name + status dot */}
+          {/* ── Logo ── */}
           <a
             href="#hero"
-            onClick={e => { e.preventDefault(); handleNavClick('#hero'); }}
-            className="flex items-center gap-3 group"
+            onClick={e => { e.preventDefault(); scrollTo('#hero'); }}
+            className="flex items-center gap-3 shrink-0 group"
             style={{ textDecoration: 'none' }}
           >
-            {/* Monogram */}
+            {/* Monogram badge */}
             <div
-              className="w-8 h-8 rounded-md flex items-center justify-center font-bold text-sm shrink-0 transition-all duration-200 group-hover:scale-105"
+              className="w-9 h-9 rounded-xl flex items-center justify-center font-extrabold text-sm shrink-0 transition-transform duration-200 group-hover:scale-105"
               style={{
-                background: 'linear-gradient(135deg, #3987FF, #35D6E8)',
+                background: 'linear-gradient(135deg, #2563EB 0%, #38BDF8 100%)',
                 color: '#fff',
+                letterSpacing: '0.02em',
               }}
             >
               FK
             </div>
-            {/* Name + status */}
-            <div className="hidden sm:flex flex-col leading-none">
-              <span className="text-sm font-semibold tracking-wide" style={{ color: '#F5F7FA' }}>
-                FELIK KRISWANTO
+
+            {/* Name + status — hidden on very small screens */}
+            <div className="hidden sm:flex flex-col justify-center leading-none gap-0.5">
+              <span
+                className="text-sm font-bold tracking-wide"
+                style={{ color: '#17243A', letterSpacing: '0.03em' }}
+              >
+                Felik Kriswanto
               </span>
-              <span className="flex items-center gap-1 text-xs mt-0.5" style={{ color: '#5A6478' }}>
-                <span className="w-1.5 h-1.5 rounded-full" style={{ background: '#10b981', boxShadow: '0 0 4px #10b981' }} />
-                AVAILABLE
+              <span className="flex items-center gap-1.5">
+                <span
+                  className="w-1.5 h-1.5 rounded-full"
+                  style={{ background: '#16A34A' }}
+                />
+                <span
+                  className="text-xs font-medium"
+                  style={{ color: '#16A34A' }}
+                >
+                  Available
+                </span>
               </span>
             </div>
           </a>
 
-          {/* Desktop nav */}
-          <nav className="hidden md:flex items-center gap-1" aria-label="Main navigation">
+          {/* ── Desktop nav ── */}
+          <nav className="hidden md:flex items-center" aria-label="Main navigation">
             {NAV_LINKS.map(({ label, href }) => {
-              const id = href.slice(1);
+              const id      = href.slice(1);
               const isActive = activeSection === id;
+
               return (
                 <a
                   key={href}
                   href={href}
-                  onClick={e => { e.preventDefault(); handleNavClick(href); }}
-                  className="relative px-3 py-2 text-xs font-semibold tracking-wider transition-colors duration-150"
+                  onClick={e => { e.preventDefault(); scrollTo(href); }}
+                  className="relative px-4 py-2 text-sm font-medium transition-colors duration-150"
                   style={{
-                    color: isActive ? '#35D6E8' : '#5A6478',
+                    color: isActive ? '#2563EB' : '#526176',
                     textDecoration: 'none',
                   }}
-                  onMouseEnter={e => { if (!isActive) (e.currentTarget as HTMLElement).style.color = '#A8B3C5'; }}
-                  onMouseLeave={e => { if (!isActive) (e.currentTarget as HTMLElement).style.color = '#5A6478'; }}
+                  onMouseEnter={e => {
+                    if (!isActive)
+                      (e.currentTarget as HTMLElement).style.color = '#17243A';
+                  }}
+                  onMouseLeave={e => {
+                    if (!isActive)
+                      (e.currentTarget as HTMLElement).style.color = '#526176';
+                  }}
                 >
                   {label}
+
+                  {/* Underline indicator for active item */}
                   {isActive && (
                     <motion.span
-                      layoutId="nav-indicator"
-                      className="absolute bottom-0 left-1 right-1 h-px"
-                      style={{ background: '#35D6E8' }}
+                      layoutId="nav-underline"
+                      className="absolute bottom-0 left-3 right-3 h-0.5 rounded-full"
+                      style={{ background: '#2563EB' }}
+                      transition={{ type: 'spring', stiffness: 380, damping: 32 }}
                     />
                   )}
                 </a>
@@ -99,46 +128,55 @@ export function Navigation() {
             })}
           </nav>
 
-          {/* Mobile hamburger */}
+          {/* ── Mobile hamburger ── */}
           <button
             onClick={() => setMobileOpen(v => !v)}
             aria-label={mobileOpen ? 'Close menu' : 'Open menu'}
-            className="md:hidden flex items-center justify-center w-9 h-9 rounded-md transition-colors"
-            style={{ color: '#A8B3C5' }}
+            aria-expanded={mobileOpen}
+            className="md:hidden flex items-center justify-center w-9 h-9 rounded-lg transition-colors"
+            style={{
+              color: '#526176',
+              background: mobileOpen ? '#F1F5F9' : 'transparent',
+              border: '1px solid',
+              borderColor: mobileOpen ? '#E2E8F0' : 'transparent',
+            }}
           >
-            {mobileOpen ? <X size={20} /> : <Menu size={20} />}
+            {mobileOpen ? <X size={18} /> : <Menu size={18} />}
           </button>
         </div>
       </div>
 
-      {/* Mobile drawer */}
+      {/* ── Mobile drawer ── */}
       <AnimatePresence>
         {mobileOpen && (
           <motion.div
-            key="mobile-drawer"
+            key="mobile-menu"
             initial={{ opacity: 0, height: 0 }}
             animate={{ opacity: 1, height: 'auto' }}
             exit={{ opacity: 0, height: 0 }}
-            transition={{ duration: 0.22 }}
+            transition={{ duration: 0.22, ease: 'easeInOut' }}
             className="md:hidden overflow-hidden"
-            style={{ borderTop: '1px solid rgba(255,255,255,0.05)', background: '#0B1220' }}
+            style={{ borderTop: '1px solid #E2E8F0', background: '#fff' }}
           >
-            <nav className="flex flex-col px-6 py-4 gap-1">
+            <nav className="flex flex-col px-6 py-4 gap-0.5">
               {NAV_LINKS.map(({ label, href }) => {
-                const id = href.slice(1);
+                const id       = href.slice(1);
                 const isActive = activeSection === id;
                 return (
                   <a
                     key={href}
                     href={href}
-                    onClick={e => { e.preventDefault(); handleNavClick(href); }}
-                    className="px-3 py-3 rounded-lg text-xs font-semibold tracking-wider transition-colors duration-150"
+                    onClick={e => { e.preventDefault(); scrollTo(href); }}
+                    className="flex items-center gap-2 px-3 py-2.5 rounded-lg text-sm font-medium transition-colors"
                     style={{
-                      color: isActive ? '#35D6E8' : '#A8B3C5',
-                      background: isActive ? 'rgba(53,214,232,0.07)' : 'transparent',
+                      color:      isActive ? '#2563EB' : '#526176',
+                      background: isActive ? 'rgba(37,99,235,0.06)' : 'transparent',
                       textDecoration: 'none',
                     }}
                   >
+                    {isActive && (
+                      <span className="w-1 h-4 rounded-full shrink-0" style={{ background: '#2563EB' }} />
+                    )}
                     {label}
                   </a>
                 );
