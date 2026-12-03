@@ -1,4 +1,14 @@
-﻿import { supabase } from './supabase';
+﻿/**
+ * analytics-store.ts
+ *
+ * Semua operasi database portfolio.
+ * Backend: Google Sheets + Google Apps Script (menggantikan Supabase).
+ *
+ * Semua pemanggilan dilakukan server-side (dari Next.js API routes),
+ * sehingga APPS_SCRIPT_URL tidak perlu di-expose ke browser.
+ */
+
+// ─── Tipe Data ────────────────────────────────────────────────────────────────
 
 export interface ViewEntry {
   date: string;
@@ -14,108 +24,6 @@ export interface ClickEntry {
   linkedin: number;
 }
 
-function today(): string {
-  const d = new Date();
-  return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-}
-
-export async function recordView(env: 'development' | 'production' = 'production'): Promise<void> {
-  const date = today();
-  const { data: existing } = await supabase
-    .from('page_views').select('id, count').eq('date', date).eq('env', env).maybeSingle();
-  if (existing) {
-    await supabase.from('page_views')
-      .update({ count: existing.count + 1, updated_at: new Date().toISOString() })
-      .eq('id', existing.id);
-  } else {
-    await supabase.from('page_views').insert({ date, env, count: 1 });
-  }
-}
-
-export async function recordClick(
-  type: 'email' | 'whatsapp' | 'address' | 'instagram' | 'linkedin',
-  env: 'development' | 'production' = 'production'
-): Promise<void> {
-  const date = today();
-  const { data: existing } = await supabase
-    .from('contact_clicks')
-    .select('id, email, whatsapp, address, instagram, linkedin')
-    .eq('date', date).eq('env', env).maybeSingle();
-  if (existing) {
-    await supabase.from('contact_clicks')
-      .update({ [type]: (existing[type] as number) + 1, updated_at: new Date().toISOString() })
-      .eq('id', existing.id);
-  } else {
-    const entry: Record<string, number | string> = { date, env, email: 0, whatsapp: 0, address: 0, instagram: 0, linkedin: 0 };
-    entry[type] = 1;
-    await supabase.from('contact_clicks').insert(entry);
-  }
-}
-
-export async function getViews(from: string, to: string, env: 'development' | 'production' = 'production'): Promise<ViewEntry[]> {
-  const { data } = await supabase.from('page_views')
-    .select('date, count').eq('env', env)
-    .gte('date', from).lte('date', to).order('date', { ascending: true });
-  return (data ?? []).map(r => ({ date: r.date, count: r.count }));
-}
-
-export async function getClicks(from: string, to: string, env: 'development' | 'production' = 'production'): Promise<ClickEntry[]> {
-  const { data } = await supabase.from('contact_clicks')
-    .select('date, email, whatsapp, address, instagram, linkedin')
-    .eq('env', env).gte('date', from).lte('date', to).order('date', { ascending: true });
-  return (data ?? []).map(r => ({
-    date: r.date, email: r.email ?? 0, whatsapp: r.whatsapp ?? 0,
-    address: r.address ?? 0, instagram: r.instagram ?? 0, linkedin: r.linkedin ?? 0,
-  }));
-}
-
-export async function getLast7DaysViews(env: 'development' | 'production' = 'production'): Promise<ViewEntry[]> {
-  const from = (() => {
-    const d = new Date(Date.now() - 6 * 86400000);
-    return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-  })();
-  const to = today();
-  const { data } = await supabase.from('page_views')
-    .select('date, count').eq('env', env)
-    .gte('date', from).lte('date', to).order('date', { ascending: true });
-  const map = new Map((data ?? []).map(r => [r.date, r.count]));
-  const result: ViewEntry[] = [];
-  for (let i = 6; i >= 0; i--) {
-    const d = new Date(Date.now() - i * 86400000);
-    const dateStr = `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
-    result.push({ date: dateStr, count: map.get(dateStr) ?? 0 });
-  }
-  return result;
-}
-
-// ── Site Settings ─────────────────────────────────────────────────────────────
-
-const SETTING_DEFAULTS: Record<string, string> = {
-  open_to_opportunities: 'true',
-};
-
-export async function getSetting(key: string): Promise<string> {
-  const { data, error } = await supabase
-    .from('site_settings').select('value').eq('key', key).maybeSingle();
-  if (error || !data) {
-    const defaultVal = SETTING_DEFAULTS[key] ?? 'false';
-    try {
-      await supabase.from('site_settings')
-        .upsert({ key, value: defaultVal, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-    } catch { /* ignore */ }
-    return defaultVal;
-  }
-  return data.value;
-}
-
-export async function setSetting(key: string, value: string): Promise<void> {
-  const { error } = await supabase.from('site_settings')
-    .upsert({ key, value, updated_at: new Date().toISOString() }, { onConflict: 'key' });
-  if (error) console.warn('setSetting warning:', error.message);
-}
-
-// ── CV Requests ───────────────────────────────────────────────────────────────
-
 export interface CVRequestEntry {
   id: number;
   nama: string;
@@ -126,6 +34,126 @@ export interface CVRequestEntry {
   created_at: string;
 }
 
+// ─── Konfigurasi ──────────────────────────────────────────────────────────────
+
+function getAppsScriptUrl(): string {
+  const url = process.env.APPS_SCRIPT_URL;
+  if (!url) {
+    console.error(
+      '[analytics-store] Missing APPS_SCRIPT_URL environment variable. ' +
+      'Set this in Vercel Dashboard → Settings → Environment Variables.'
+    );
+    return '';
+  }
+  return url;
+}
+
+// ─── HTTP Helpers ─────────────────────────────────────────────────────────────
+
+/**
+ * HTTP GET ke Apps Script.
+ * Catatan: Apps Script Web App tidak butuh Content-Type header di GET —
+ * justru mengirim header tersebut bisa menyebabkan preflight CORS gagal.
+ */
+async function gasGet<T>(params: Record<string, string>): Promise<T> {
+  const baseUrl = getAppsScriptUrl();
+  if (!baseUrl) throw new Error('APPS_SCRIPT_URL is not configured.');
+
+  const qs = new URLSearchParams(params).toString();
+  const url = `${baseUrl}?${qs}`;
+
+  const res = await fetch(url, {
+    method: 'GET',
+    redirect: 'follow',
+    // Tidak ada Content-Type header untuk GET — hindari preflight
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Apps Script GET failed: ${res.status} ${res.statusText} — ${text.slice(0, 200)}`);
+  }
+
+  const json = await res.json() as { success: boolean; data?: T; error?: string };
+  if (!json.success) {
+    throw new Error(`Apps Script error: ${json.error ?? 'Unknown error'}`);
+  }
+  return json.data as T;
+}
+
+/**
+ * HTTP POST ke Apps Script dengan JSON body.
+ */
+async function gasPost(body: Record<string, unknown>): Promise<void> {
+  const baseUrl = getAppsScriptUrl();
+  if (!baseUrl) throw new Error('APPS_SCRIPT_URL is not configured.');
+
+  const res = await fetch(baseUrl, {
+    method: 'POST',
+    redirect: 'follow',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify(body),
+  });
+
+  if (!res.ok) {
+    const text = await res.text().catch(() => '');
+    throw new Error(`Apps Script POST failed: ${res.status} ${res.statusText} — ${text.slice(0, 200)}`);
+  }
+
+  const json = await res.json() as { success: boolean; error?: string };
+  if (!json.success) {
+    throw new Error(`Apps Script error: ${json.error ?? 'Unknown error'}`);
+  }
+}
+
+// ─── Page Views ───────────────────────────────────────────────────────────────
+
+export async function recordView(env: 'development' | 'production' = 'production'): Promise<void> {
+  await gasPost({ action: 'recordView', env });
+}
+
+export async function getViews(from: string, to: string, env: 'development' | 'production' = 'production'): Promise<ViewEntry[]> {
+  return gasGet<ViewEntry[]>({ action: 'getViews', env, from, to });
+}
+
+export async function getLast7DaysViews(env: 'development' | 'production' = 'production'): Promise<ViewEntry[]> {
+  return gasGet<ViewEntry[]>({ action: 'getLast7DaysViews', env });
+}
+
+// ─── Contact Clicks ───────────────────────────────────────────────────────────
+
+export async function recordClick(
+  type: 'email' | 'whatsapp' | 'address' | 'instagram' | 'linkedin',
+  env: 'development' | 'production' = 'production'
+): Promise<void> {
+  await gasPost({ action: 'recordClick', type, env });
+}
+
+export async function getClicks(from: string, to: string, env: 'development' | 'production' = 'production'): Promise<ClickEntry[]> {
+  return gasGet<ClickEntry[]>({ action: 'getClicks', env, from, to });
+}
+
+// ─── Site Settings ────────────────────────────────────────────────────────────
+
+const SETTING_DEFAULTS: Record<string, string> = {
+  open_to_opportunities: 'true',
+};
+
+export async function getSetting(key: string): Promise<string> {
+  try {
+    const data = await gasGet<{ key: string; value: string }>({ action: 'getSetting', key });
+    return data.value;
+  } catch (err) {
+    console.warn(`getSetting('${key}') failed, returning default:`, err);
+    return SETTING_DEFAULTS[key] ?? 'false';
+  }
+}
+
+export async function setSetting(key: string, value: string): Promise<void> {
+  await gasPost({ action: 'setSetting', key, value });
+}
+
+// ─── CV Requests ──────────────────────────────────────────────────────────────
+
 export async function recordCVRequest(
   nama: string,
   company: string,
@@ -133,47 +161,40 @@ export async function recordCVRequest(
   whatsapp: string,
   env: 'development' | 'production' = 'production'
 ): Promise<void> {
-  const { error } = await supabase.from('cv_requests').insert({
-    nama,
-    company,
-    email,
-    whatsapp: whatsapp || null,
-    env,
-  });
-  if (error) console.warn('recordCVRequest error:', error.message);
+  await gasPost({ action: 'recordCVRequest', nama, company, email, whatsapp: whatsapp || '', env });
 }
 
 export async function getCVRequests(
   env: 'development' | 'production' = 'production',
-  filters?: { search?: string; from?: string; to?: string }
+  filters?: { search?: string; from?: string; to?: string; page?: number; pageSize?: number }
 ): Promise<CVRequestEntry[]> {
-  let query = supabase
-    .from('cv_requests')
-    .select('id, nama, company, email, whatsapp, env, created_at')
-    .eq('env', env)
-    .order('created_at', { ascending: false });
+  const params: Record<string, string> = { action: 'getCVRequests', env };
+  if (filters?.search) params.search = filters.search;
+  if (filters?.from) params.from = filters.from;
+  if (filters?.to) params.to = filters.to;
+  if (filters?.page) params.page = String(filters.page);
+  if (filters?.pageSize) params.pageSize = String(filters.pageSize);
 
-  if (filters?.from) query = query.gte('created_at', filters.from + 'T00:00:00.000Z');
-  if (filters?.to)   query = query.lte('created_at', filters.to   + 'T23:59:59.999Z');
+  const baseUrl = getAppsScriptUrl();
+  if (!baseUrl) throw new Error('APPS_SCRIPT_URL is not configured.');
 
-  const { data, error } = await query;
-  if (error) {
-    console.warn('getCVRequests error:', error.message);
-    return [];
-  }
+  const qs = new URLSearchParams(params).toString();
+  const res = await fetch(`${baseUrl}?${qs}`, {
+    method: 'GET',
+    redirect: 'follow',
+  });
 
-  let result = (data ?? []) as CVRequestEntry[];
+  if (!res.ok) throw new Error(`getCVRequests failed: ${res.status}`);
 
-  // Client-side search across nama, company, email, whatsapp
-  if (filters?.search) {
-    const q = filters.search.toLowerCase();
-    result = result.filter(r =>
-      r.nama.toLowerCase().includes(q) ||
-      r.company.toLowerCase().includes(q) ||
-      r.email.toLowerCase().includes(q) ||
-      (r.whatsapp ?? '').toLowerCase().includes(q)
-    );
-  }
+  const json = await res.json() as {
+    success: boolean;
+    data?: CVRequestEntry[];
+    total?: number;
+    page?: number;
+    pageSize?: number;
+    error?: string;
+  };
 
-  return result;
+  if (!json.success) throw new Error(json.error ?? 'getCVRequests error');
+  return json.data ?? [];
 }

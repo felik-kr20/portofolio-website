@@ -2,7 +2,11 @@
 
 import type { ReactNode } from 'react';
 import { motion } from 'framer-motion';
-import { fadeInUp } from '@/lib/animations';
+
+const fadeInUp = {
+  hidden:  { opacity: 0, y: 24 },
+  visible: { opacity: 1, y: 0  },
+};
 
 interface AnimatedSectionProps {
   children: ReactNode;

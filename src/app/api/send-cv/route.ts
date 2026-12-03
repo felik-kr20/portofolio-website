@@ -36,7 +36,7 @@ export async function POST(req: NextRequest) {
     if (!nama || !company || !email)
       return NextResponse.json({ ok: false, error: 'Missing required fields' }, { status: 400 });
 
-    // 1. Save recruiter data to Supabase
+    // 1. Save recruiter data to Google Sheets via Apps Script
     const env = getEnvFromHost(req.headers.get('host'));
     await recordCVRequest(nama, company, email, whatsapp ?? '', env);
 

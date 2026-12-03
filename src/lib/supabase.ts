@@ -1,22 +1,12 @@
-﻿import { createClient } from '@supabase/supabase-js';
-
-const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? '';
-const supabaseKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? '';
-
-if (!supabaseUrl || !supabaseKey) {
-  console.error(
-    '[Supabase] Missing environment variables: NEXT_PUBLIC_SUPABASE_URL or NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY. ' +
-    'Analytics will not work. Set these in Vercel Dashboard → Settings → Environment Variables.'
-  );
-}
-
-export const supabase = createClient(
-  supabaseUrl || 'https://placeholder.supabase.co',
-  supabaseKey || 'placeholder-key'
-);
+﻿/**
+ * env-helpers.ts (tetap bernama supabase.ts agar tidak perlu update import di tempat lain)
+ *
+ * Berisi helper untuk deteksi environment dari HTTP request.
+ * Supabase telah dihapus — database sekarang menggunakan Google Sheets + Apps Script.
+ */
 
 // Deteksi environment dari host header request
-// Tidak perlu env var — lokal = localhost, live = domain asli
+// Lokal = localhost, live = domain asli
 export function getEnvFromHost(host: string | null): 'development' | 'production' {
   if (!host) return 'production';
   const h = host.split(':')[0]; // hapus port
@@ -26,7 +16,7 @@ export function getEnvFromHost(host: string | null): 'development' | 'production
   return 'production';
 }
 
-// Fallback untuk kode lama yang masih pakai getEnv() tanpa req
+// Fallback untuk kode yang masih pakai getEnv() tanpa req
 export function getEnv(): 'development' | 'production' {
   if (process.env.APP_ENV === 'production') return 'production';
   if (process.env.APP_ENV === 'development') return 'development';

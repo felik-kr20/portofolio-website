@@ -25,8 +25,14 @@ function fillDateRange(
 }
 
 export async function GET(req: NextRequest) {
-  const env = getEnvFromHost(req.headers.get('host'));
   const { searchParams } = new URL(req.url);
+
+  // env bisa di-override via query param (untuk dashboard yang query manual)
+  // Default: deteksi dari host header
+  const envFromHost = getEnvFromHost(req.headers.get('host'));
+  const envParam = searchParams.get('env');
+  const env: 'development' | 'production' =
+    envParam === 'development' || envParam === 'production' ? envParam : envFromHost;
   const from = searchParams.get('from') ?? (() => {
     const d = new Date(); d.setDate(d.getDate() - 29);
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
@@ -36,11 +42,20 @@ export async function GET(req: NextRequest) {
     return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`;
   })();
 
-  const [rawViews, clicks, last7] = await Promise.all([
-    getViews(from, to, env),
-    getClicks(from, to, env),
-    getLast7DaysViews(env),
-  ]);
+  let rawViews: Awaited<ReturnType<typeof getViews>> = [];
+  let clicks: Awaited<ReturnType<typeof getClicks>> = [];
+  let last7: Awaited<ReturnType<typeof getLast7DaysViews>> = [];
+
+  try {
+    [rawViews, clicks, last7] = await Promise.all([
+      getViews(from, to, env),
+      getClicks(from, to, env),
+      getLast7DaysViews(env),
+    ]);
+  } catch (err) {
+    console.error('[/api/analytics] Apps Script fetch error:', err instanceof Error ? err.message : err);
+    return NextResponse.json({ error: 'Failed to fetch analytics', detail: err instanceof Error ? err.message : String(err) }, { status: 502 });
+  }
 
   const views = fillDateRange(from, to, rawViews);
   const totalViews = views.reduce((s, v) => s + v.count, 0);

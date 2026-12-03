@@ -36,3 +36,9 @@ yarn-error.log*
 # typescript
 *.tsbuildinfo
 next-env.d.ts
+
+# agent workflow artifacts (tidak perlu di-commit)
+.agents/
+
+# data lokal (tidak perlu di-commit)
+data/views.json

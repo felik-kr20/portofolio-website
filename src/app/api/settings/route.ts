@@ -1,7 +1,7 @@
 import { NextRequest, NextResponse } from 'next/server';
 import { getSetting, setSetting } from '@/lib/analytics-store';
 
-// In-memory fallback jika Supabase belum siap
+// In-memory fallback untuk menjaga UI tetap responsif jika Apps Script sedang lambat
 const memoryStore: Record<string, string> = {
   open_to_opportunities: 'true',
 };
@@ -13,7 +13,6 @@ export async function GET(req: NextRequest) {
 
   try {
     const value = await getSetting(key);
-    // Update memory fallback
     if (value !== null) memoryStore[key] = value;
     return NextResponse.json({ key, value: value ?? memoryStore[key] ?? 'false' });
   } catch {
@@ -26,7 +25,7 @@ export async function POST(req: NextRequest) {
   const { key, value } = body;
   if (!key || value === undefined) return NextResponse.json({ error: 'key and value required' }, { status: 400 });
 
-  // Update memory fallback dulu (instant response)
+  // Update memory fallback dulu agar UI tetap responsif
   memoryStore[key] = String(value);
 
   try {

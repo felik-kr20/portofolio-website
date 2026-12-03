@@ -1,30 +1,36 @@
 ﻿'use client';
 
-import { useState, useEffect, useCallback } from 'react';
+import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
 import {
-  Download, ArrowRight, Briefcase, CheckCircle,
-  Mail, X, Linkedin, ExternalLink, ZoomIn,
-  Copy, Check, MapPin,
+  Download, Briefcase, CheckCircle,
+  Mail, X, Linkedin, ZoomIn,
+  Copy, Check, MapPin, ArrowUpRight,
 } from 'lucide-react';
 import Image from 'next/image';
-import Link from 'next/link';
 import { usePageView, trackClick } from '@/hooks/useTracker';
 import { CVEmailModal } from '@/components/ui/CVEmailModal';
+import { Navigation } from '@/components/layout/Navigation';
+import { Footer } from '@/components/layout/Footer';
+import { About } from '@/components/sections/About';
+import { TechnicalSkills } from '@/components/sections/TechnicalSkills';
+import { WorkExperience } from '@/components/sections/WorkExperience';
+import { Projects } from '@/components/sections/Projects';
+import { QAShowcase } from '@/components/sections/QAShowcase';
+import { ContactSection } from '@/components/sections/ContactSection';
+import { portfolioData } from '@/data/portfolio';
+
+// ─── Animation variants ───────────────────────────────────────────────────────
 
 const fadeUp = {
-  hidden: { opacity: 0, y: 24 },
+  hidden: { opacity: 0, y: 20 },
   visible: (i: number) => ({
-    opacity: 1,
-    y: 0,
-    transition: { delay: i * 0.1, duration: 0.5, ease: [0.22, 1, 0.36, 1] },
+    opacity: 1, y: 0,
+    transition: { delay: i * 0.08, duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
   }),
 };
 
-const stats = [
-  { value: '4+', label: 'Tahun Pengalaman', icon: Briefcase, href: '/portfolio?tab=experience' },
-  { value: '10+', label: 'Project Ditangani', icon: CheckCircle, href: '/portfolio?tab=projects' },
-];
+// ─── SVG Icons ───────────────────────────────────────────────────────────────
 
 function InstagramIcon({ size = 16 }: { size?: number }) {
   return (
@@ -46,116 +52,22 @@ function WhatsAppIcon({ size = 20, color }: { size?: number; color?: string }) {
   );
 }
 
-// Profile avatar component — reusable for both mobile (small) and desktop (large with rings)
-function ProfileAvatar({ size = 160, ringSize = 320, showRings = true, onPhotoClick }: {
-  size?: number;
-  ringSize?: number;
-  showRings?: boolean;
-  onPhotoClick?: () => void;
-}) {
-  if (!showRings) {
-    // Mobile: simple circle, no spinning rings
-    return (
-      <div
-        onClick={onPhotoClick}
-        className="rounded-full overflow-hidden mx-auto relative group"
-        style={{
-          width: size,
-          height: size,
-          border: '2px solid rgba(0, 200, 255, 0.5)',
-          boxShadow: '0 0 20px rgba(0,200,255,0.3)',
-          cursor: onPhotoClick ? 'pointer' : 'default',
-        }}
-      >
-        <Image
-          src="/images/profile.png"
-          alt="Felik Kriswanto"
-          width={size}
-          height={size}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-          style={{ objectPosition: 'center 15%' }}
-          priority
-        />
-        {onPhotoClick && (
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-full"
-            style={{ background: 'rgba(0,0,0,0.35)' }}>
-            <ZoomIn size={24} style={{ color: '#00c8ff' }} />
-          </div>
-        )}
-      </div>
-    );
-  }
-
-  // Desktop: full rings animation
-  return (
-    <div className="relative flex items-center justify-center" style={{ width: ringSize, height: ringSize }}>
-      {/* Outermost ring */}
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 20, repeat: Infinity, ease: 'linear' }}
-        className="absolute inset-0 rounded-full"
-        style={{ border: '1.5px solid rgba(0,200,255,0.25)', boxShadow: '0 0 20px rgba(0,200,255,0.08)' }}
-      />
-      {/* Second ring */}
-      <motion.div
-        animate={{ rotate: -360 }}
-        transition={{ duration: 14, repeat: Infinity, ease: 'linear' }}
-        className="absolute rounded-full"
-        style={{ inset: 20, border: '1.5px solid rgba(0,200,255,0.35)', boxShadow: '0 0 16px rgba(0,200,255,0.12)' }}
-      >
-        <div className="absolute rounded-full" style={{ width: 8, height: 8, background: '#00c8ff', top: -4, left: '50%', transform: 'translateX(-50%)', boxShadow: '0 0 8px #00c8ff' }} />
-      </motion.div>
-      {/* Third ring */}
-      <motion.div
-        animate={{ rotate: 360 }}
-        transition={{ duration: 10, repeat: Infinity, ease: 'linear' }}
-        className="absolute rounded-full"
-        style={{ inset: 44, border: '1px dashed rgba(0,200,255,0.3)' }}
-      >
-        <div className="absolute rounded-full" style={{ width: 6, height: 6, background: '#818cf8', bottom: -3, left: '50%', transform: 'translateX(-50%)', boxShadow: '0 0 6px #818cf8' }} />
-      </motion.div>
-      {/* Inner glow */}
-      <div className="absolute rounded-full" style={{ inset: 64, background: 'radial-gradient(circle, rgba(0,200,255,0.15) 0%, rgba(99,102,241,0.1) 60%, transparent 100%)', boxShadow: 'inset 0 0 30px rgba(0,200,255,0.12)' }} />
-      {/* Center photo */}
-      <div
-        onClick={onPhotoClick}
-        className="relative z-10 rounded-full overflow-hidden group"
-        style={{ width: size, height: size, border: '2px solid rgba(0,200,255,0.5)', boxShadow: '0 0 30px rgba(0,200,255,0.25)', flexShrink: 0, cursor: onPhotoClick ? 'pointer' : 'default' }}
-      >
-        <Image
-          src="/images/profile.png"
-          alt="Felik Kriswanto"
-          width={size}
-          height={size}
-          className="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105"
-          style={{ objectPosition: 'center 15%' }}
-          priority
-        />
-        {onPhotoClick && (
-          <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200 rounded-full"
-            style={{ background: 'rgba(0,0,0,0.35)' }}>
-            <ZoomIn size={28} style={{ color: '#00c8ff' }} />
-          </div>
-        )}
-      </div>
-    </div>
-  );
-}
+// ─── Homepage ─────────────────────────────────────────────────────────────────
 
 export default function Home() {
   const [showContactModal, setShowContactModal] = useState(false);
   const [showPhotoModal, setShowPhotoModal] = useState(false);
-
+  const [showCVModal, setShowCVModal] = useState(false);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  usePageView();
-
   const [openToWork, setOpenToWork] = useState(true);
+
+  usePageView();
 
   useEffect(() => {
     fetch('/api/settings?key=open_to_opportunities')
       .then(r => r.json())
       .then(d => setOpenToWork(d.value === 'true'))
-      .catch(() => {}); // default true jika gagal
+      .catch(() => {});
   }, []);
 
   const handleCopy = (text: string, key: string) => {
@@ -165,331 +77,402 @@ export default function Home() {
     });
   };
 
+  const scrollTo = (id: string) => {
+    document.getElementById(id)?.scrollIntoView({ behavior: 'smooth' });
+  };
+
   return (
     <>
-      <main className="relative min-h-screen flex flex-col overflow-hidden">
+      <Navigation />
+      <main className="pt-16">
 
-        {/* Background */}
-        <div className="fixed inset-0 -z-10" style={{ backgroundImage: 'url(/images/bg.jpg)', backgroundSize: 'cover', backgroundPosition: 'center', backgroundRepeat: 'no-repeat' }} />
-        <div className="fixed inset-0 -z-10" style={{ background: 'linear-gradient(135deg, rgba(5,8,20,0.82) 0%, rgba(5,8,20,0.70) 50%, rgba(5,8,20,0.60) 100%)' }} />
+        {/* ════════════════════════════════════════════════════════════════
+            HERO — Two-column terminal/editorial layout
+        ════════════════════════════════════════════════════════════════ */}
+        <section
+          id="hero"
+          className="relative min-h-screen flex items-center overflow-hidden"
+          style={{ background: '#0B1220' }}
+        >
+          {/* Dot-grid background */}
+          <div className="absolute inset-0 pointer-events-none" aria-hidden="true"
+            style={{
+              backgroundImage: 'radial-gradient(circle, rgba(57,135,255,0.10) 1px, transparent 1px)',
+              backgroundSize: '28px 28px',
+            }}
+          />
+          {/* Gradient fade at bottom */}
+          <div className="absolute bottom-0 left-0 right-0 h-32 pointer-events-none" aria-hidden="true"
+            style={{ background: 'linear-gradient(to bottom, transparent, #0B1220)' }}
+          />
 
-        {/* Main content */}
-        <div className="flex-1 flex items-center">
-          <div className="max-w-6xl mx-auto px-6 py-16 lg:py-0 w-full">
-            <div className="grid lg:grid-cols-[1fr_auto] gap-12 lg:gap-16 items-center">
+          <div className="relative z-10 w-full max-w-7xl mx-auto px-6 lg:px-8 py-24 lg:py-0">
+            <div className="grid lg:grid-cols-2 gap-16 items-center min-h-screen lg:min-h-0 lg:py-32">
 
-              {/* LEFT / MOBILE: Text content */}
-              <div className="flex flex-col items-center lg:items-start text-center lg:text-left max-w-2xl mx-auto lg:mx-0">
+              {/* ── LEFT COLUMN ── */}
+              <div className="flex flex-col">
 
-                {/* Mobile-only: photo at top */}
-                <motion.div
-                  custom={0} initial="hidden" animate="visible" variants={fadeUp}
-                  className="mb-6 lg:hidden"
+                {/* Terminal init lines */}
+                <motion.div custom={0} initial="hidden" animate="visible" variants={fadeUp}
+                  className="mb-6 font-mono text-xs space-y-0.5"
+                  style={{ color: '#5A6478' }}
                 >
-                  <ProfileAvatar size={120} showRings={false} onPhotoClick={() => setShowPhotoModal(true)} />
+                  <p>&gt; INITIALIZING_PORTFOLIO.EXE</p>
+                  <p style={{ color: '#35D6E8' }}>&gt; STATUS: <span style={{ color: '#10b981' }}>ONLINE</span></p>
                 </motion.div>
 
-                {/* Badge */}
-                <motion.div
-                  custom={1} initial="hidden" animate="visible" variants={fadeUp}
-                  className="inline-flex items-center gap-2 mb-6 px-3.5 py-1.5 rounded-full"
-                  style={{
-                    background: openToWork ? 'rgba(0,200,255,0.1)' : 'rgba(100,116,139,0.1)',
-                    border: openToWork ? '1px solid rgba(0,200,255,0.3)' : '1px solid rgba(100,116,139,0.3)',
-                  }}
+                {/* Headline */}
+                <motion.h1 custom={1} initial="hidden" animate="visible" variants={fadeUp}
+                  className="text-4xl sm:text-5xl lg:text-6xl font-bold leading-[1.1] mb-6"
+                  style={{ color: '#F5F7FA' }}
                 >
-                  <span className="w-2 h-2 rounded-full" style={{
-                    background: openToWork ? '#10b981' : '#94a3b8',
-                    boxShadow: openToWork ? '0 0 6px #10b981' : 'none',
-                  }} />
-                  <span className="text-xs font-semibold tracking-wide" style={{ color: openToWork ? '#00c8ff' : '#94a3b8' }}>
-                    {openToWork ? 'Open to Opportunities' : 'Not Available'}
-                  </span>
-                </motion.div>
-
-                {/* Name */}
-                <motion.h1
-                  custom={2} initial="hidden" animate="visible" variants={fadeUp}
-                  className="text-5xl sm:text-6xl lg:text-7xl font-bold leading-tight mb-4"
-                  style={{ color: '#f0f9ff' }}
-                >
-                  Felik{' '}
-                  <span style={{ background: 'linear-gradient(135deg, #00c8ff, #818cf8)', WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text' }}>
-                    Kriswanto
+                  Turning Technical{' '}
+                  <span style={{
+                    background: 'linear-gradient(135deg, #3987FF 0%, #35D6E8 100%)',
+                    WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
+                  }}>
+                    Challenges
+                  </span>{' '}
+                  into Reliable{' '}
+                  <span style={{
+                    background: 'linear-gradient(135deg, #3987FF 0%, #35D6E8 100%)',
+                    WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
+                  }}>
+                    Digital Solutions.
                   </span>
                 </motion.h1>
 
-                {/* Title */}
-                <motion.p custom={3} initial="hidden" animate="visible" variants={fadeUp}
-                  className="text-xl font-semibold mb-2" style={{ color: '#cbd5e1' }}>
-                  IT Support &amp; Technical Support Specialist
+                {/* Description */}
+                <motion.p custom={2} initial="hidden" animate="visible" variants={fadeUp}
+                  className="text-base leading-relaxed mb-8 max-w-lg"
+                  style={{ color: '#A8B3C5' }}
+                >
+                  An IT professional with over 4 years of experience in technical support,
+                  troubleshooting, system implementation, software testing, quality assurance,
+                  and project handling.
                 </motion.p>
-
-                {/* Tagline */}
-                <motion.p custom={4} initial="hidden" animate="visible" variants={fadeUp}
-                  className="text-sm font-mono mb-7" style={{ color: '#00c8ff' }}>
-                  Mengubah permasalahan teknologi yang kompleks menjadi solusi yang efektif dan mudah diterapkan.
-                </motion.p>
-
-                {/* Bio */}
-                <motion.p custom={5} initial="hidden" animate="visible" variants={fadeUp}
-                  className="text-base leading-relaxed mb-9" style={{ color: '#94a3b8' }}>
-                  Profesional IT Support dengan pengalaman lebih dari 4 tahun dalam menangani technical support, troubleshooting perangkat dan sistem, implementasi aplikasi, testing, serta koordinasi dan penanganan proyek IT. Terbiasa menganalisis dan menyelesaikan permasalahan teknis, memberikan dukungan kepada pengguna, serta memastikan sistem berjalan dengan baik dan sesuai kebutuhan operasional. Memiliki kemampuan komunikasi, problem solving, dan koordinasi yang baik dalam menangani kebutuhan teknis pengguna maupun proyek. Lulusan S1 Teknik Informatika (Networking) dari STMIK Nusa Mandiri, tahun 2020.
-
-                </motion.p>
-
-                {/* Stats */}
-                <motion.div custom={6} initial="hidden" animate="visible" variants={fadeUp}
-                  className="flex flex-wrap justify-center lg:justify-start gap-6 mb-10">
-                  {stats.map(({ value, label, icon: Icon, href }) => (
-                    <Link
-                      key={label}
-                      href={href}
-                      className="flex items-center gap-3 group transition-transform duration-200 hover:-translate-y-0.5"
-                      style={{ textDecoration: 'none' }}
-                      title={`Lihat ${label}`}
-                    >
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0 transition-all duration-200 group-hover:scale-110"
-                        style={{ background: 'rgba(0,200,255,0.1)', border: '1px solid rgba(0,200,255,0.25)' }}>
-                        <Icon size={18} style={{ color: '#00c8ff' }} />
-                      </div>
-                      <div>
-                        <p className="text-xl font-bold" style={{ color: '#f0f9ff' }}>{value}</p>
-                        <p className="text-xs transition-colors duration-200 group-hover:text-cyan-400" style={{ color: '#64748b' }}>{label}</p>
-                      </div>
-                    </Link>
-                  ))}
-                </motion.div>
 
                 {/* CTA Buttons */}
-                <motion.div custom={7} initial="hidden" animate="visible" variants={fadeUp}
-                  className="flex flex-wrap justify-center lg:justify-start gap-3 mb-10 w-full">
-                  {/* Download CV */}
-                  <a
-                    href="/cv"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-semibold text-sm text-white transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
-                    style={{ background: 'linear-gradient(135deg, #0ea5e9, #6366f1)', boxShadow: '0 4px 20px rgba(14,165,233,0.4)' }}
-                  >
-                    <Download size={16} />
-                    Lihat &amp; Unduh CV
-                  </a>
-                  {/* My Portfolio */}
-                  <Link
-                    href="/portfolio"
-                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
-                    style={{ color: '#f0f9ff', background: 'linear-gradient(135deg, rgba(0,200,255,0.2), rgba(99,102,241,0.2))', border: '1.5px solid rgba(0,200,255,0.35)' }}
-                  >
-                    <ExternalLink size={16} />
-                    Portofolio
-                  </Link>
-                  {/* Kontak Saya */}
+                <motion.div custom={3} initial="hidden" animate="visible" variants={fadeUp}
+                  className="flex flex-wrap gap-3 mb-10"
+                >
                   <button
-                    onClick={() => setShowContactModal(true)}
-                    className="inline-flex items-center gap-2.5 px-7 py-3.5 rounded-xl font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-95 cursor-pointer"
-                    style={{ color: '#e0f2fe', border: '1.5px solid rgba(0,200,255,0.4)', background: 'rgba(0,200,255,0.08)' }}
+                    onClick={() => scrollTo('projects')}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm text-white transition-all duration-200 hover:-translate-y-0.5 hover:shadow-lg active:scale-95"
+                    style={{
+                      background: 'linear-gradient(135deg, #3987FF 0%, #2563eb 100%)',
+                      boxShadow: '0 4px 16px rgba(57,135,255,0.35)',
+                    }}
                   >
-                    <ArrowRight size={16} />
-                    Kontak Saya
+                    <span>EXPLORE MY WORK</span>
+                    <ArrowUpRight size={15} />
+                  </button>
+                  <button
+                    onClick={() => setShowCVModal(true)}
+                    className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
+                    style={{
+                      color: '#F5F7FA',
+                      border: '1.5px solid rgba(57,135,255,0.4)',
+                      background: 'rgba(57,135,255,0.06)',
+                    }}
+                  >
+                    <Download size={15} />
+                    <span>DOWNLOAD CV</span>
                   </button>
                 </motion.div>
 
-                {/* Social links */}
-                <motion.div custom={8} initial="hidden" animate="visible" variants={fadeUp}
-                  className="flex items-center justify-center lg:justify-start gap-5">
-                  <a href="https://www.instagram.com/felik.kr20" target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-sm transition-colors"
-                    style={{ color: '#64748b', textDecoration: 'none' }}
-                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.color = '#ec4899'}
-                    onMouseLeave={e => (e.currentTarget as HTMLElement).style.color = '#64748b'}
-                    onClick={() => trackClick('instagram')}>
-                    <InstagramIcon size={14} />
-                    felik.kr20
-                  </a>
-                  <span style={{ color: '#334155' }}>·</span>
-                  <a href="https://www.linkedin.com/in/felik-kriswanto-2139561b6" target="_blank" rel="noopener noreferrer"
-                    className="flex items-center gap-1.5 text-sm transition-colors"
-                    style={{ color: '#64748b', textDecoration: 'none' }}
-                    onMouseEnter={e => (e.currentTarget as HTMLElement).style.color = '#38bdf8'}
-                    onMouseLeave={e => (e.currentTarget as HTMLElement).style.color = '#64748b'}
-                    onClick={() => trackClick('linkedin')}>
-                    <Linkedin size={14} />
-                    felikriswanto
-                  </a>
+                {/* Stats row */}
+                <motion.div custom={4} initial="hidden" animate="visible" variants={fadeUp}
+                  className="flex gap-8 mb-10"
+                >
+                  {[
+                    { icon: Briefcase, value: '4+', label: 'Years Experience' },
+                    { icon: CheckCircle, value: '9+', label: 'Projects Handled' },
+                  ].map(({ icon: Icon, value, label }) => (
+                    <div key={label} className="flex items-center gap-3">
+                      <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
+                        style={{ background: 'rgba(57,135,255,0.1)', border: '1px solid rgba(57,135,255,0.2)' }}>
+                        <Icon size={16} style={{ color: '#3987FF' }} />
+                      </div>
+                      <div>
+                        <p className="text-xl font-bold leading-none mb-0.5" style={{ color: '#F5F7FA' }}>{value}</p>
+                        <p className="text-xs" style={{ color: '#5A6478' }}>{label}</p>
+                      </div>
+                    </div>
+                  ))}
                 </motion.div>
 
+                {/* Social + scroll hint */}
+                <motion.div custom={5} initial="hidden" animate="visible" variants={fadeUp}
+                  className="flex items-center gap-6"
+                >
+                  <a href="https://www.linkedin.com/in/felik-kriswanto-2139561b6"
+                    target="_blank" rel="noopener noreferrer"
+                    onClick={() => trackClick('linkedin')}
+                    className="flex items-center gap-1.5 text-sm transition-colors duration-150"
+                    style={{ color: '#5A6478', textDecoration: 'none' }}
+                    onMouseEnter={e => ((e.currentTarget as HTMLElement).style.color = '#3987FF')}
+                    onMouseLeave={e => ((e.currentTarget as HTMLElement).style.color = '#5A6478')}
+                  >
+                    <Linkedin size={14} />
+                    LinkedIn
+                  </a>
+                  <a href="https://www.instagram.com/felik.kr20"
+                    target="_blank" rel="noopener noreferrer"
+                    onClick={() => trackClick('instagram')}
+                    className="flex items-center gap-1.5 text-sm transition-colors duration-150"
+                    style={{ color: '#5A6478', textDecoration: 'none' }}
+                    onMouseEnter={e => ((e.currentTarget as HTMLElement).style.color = '#ec4899')}
+                    onMouseLeave={e => ((e.currentTarget as HTMLElement).style.color = '#5A6478')}
+                  >
+                    <InstagramIcon size={14} />
+                    @felik.kr20
+                  </a>
+                  <span className="ml-auto font-mono text-xs cursor-pointer transition-colors duration-150"
+                    style={{ color: '#5A6478' }}
+                    onClick={() => scrollTo('about')}
+                    onMouseEnter={e => ((e.currentTarget as HTMLElement).style.color = '#35D6E8')}
+                    onMouseLeave={e => ((e.currentTarget as HTMLElement).style.color = '#5A6478')}
+                  >
+                    &gt; SCROLL_TO_EXPLORE ↓
+                  </span>
+                </motion.div>
               </div>
 
-              {/* RIGHT: Desktop avatar with rings — hidden on mobile */}
+              {/* ── RIGHT COLUMN — Photo + Info Card ── */}
               <motion.div
-                initial={{ opacity: 0, scale: 0.85 }}
-                animate={{ opacity: 1, scale: 1 }}
-                transition={{ duration: 0.8, delay: 0.2, ease: [0.22, 1, 0.36, 1] }}
-                className="hidden lg:flex justify-end items-center"
+                initial={{ opacity: 0, x: 32 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.7, delay: 0.3, ease: [0.22, 1, 0.36, 1] as const }}
+                className="hidden lg:flex items-center justify-center gap-6"
               >
-                <ProfileAvatar size={160} ringSize={320} showRings={true} onPhotoClick={() => setShowPhotoModal(true)} />
+                {/* Profile photo */}
+                <div className="relative shrink-0">
+                  <div className="absolute -inset-px rounded-2xl"
+                    style={{ background: 'linear-gradient(135deg, rgba(57,135,255,0.5), rgba(53,214,232,0.3))' }}
+                  />
+                  <div
+                    className="relative rounded-2xl overflow-hidden cursor-pointer group"
+                    style={{ width: 260, height: 320 }}
+                    onClick={() => setShowPhotoModal(true)}
+                  >
+                    <Image
+                      src="/images/profile.png"
+                      alt="Felik Kriswanto"
+                      fill
+                      className="object-cover object-top transition-transform duration-500 group-hover:scale-105"
+                      priority
+                    />
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                      style={{ background: 'rgba(11,18,32,0.4)' }}>
+                      <ZoomIn size={28} style={{ color: '#fff' }} />
+                    </div>
+                  </div>
+                </div>
+
+                {/* Terminal info card */}
+                <div className="rounded-xl p-5 font-mono text-xs flex flex-col gap-4 w-48 shrink-0"
+                  style={{
+                    background: '#111C2E',
+                    border: '1px solid rgba(57,135,255,0.18)',
+                    boxShadow: '0 8px 32px rgba(11,18,32,0.5)',
+                  }}
+                >
+                  {[
+                    { label: '> WHO_AM_I', value: 'Felik Kriswanto' },
+                    { label: '> ROLE', value: 'IT Support\nIT QA Specialist' },
+                    { label: '> LOCATION', value: 'Bekasi, Indonesia' },
+                    { label: '> EXPERIENCE', value: '4+ Years' },
+                  ].map(({ label, value }) => (
+                    <div key={label}>
+                      <p style={{ color: '#5A6478' }}>{label}</p>
+                      {value.split('\n').map((line, i) => (
+                        <p key={i} className="mt-0.5" style={{ color: '#F5F7FA' }}>{line}</p>
+                      ))}
+                    </div>
+                  ))}
+                  {/* Availability badge */}
+                  <div>
+                    <p style={{ color: '#5A6478' }}>&gt; AVAILABILITY</p>
+                    <div className="flex items-center gap-1.5 mt-1">
+                      <span className="w-1.5 h-1.5 rounded-full"
+                        style={{
+                          background: openToWork ? '#10b981' : '#94a3b8',
+                          boxShadow: openToWork ? '0 0 4px #10b981' : 'none',
+                        }}
+                      />
+                      <span style={{ color: openToWork ? '#10b981' : '#94a3b8' }}>
+                        {openToWork ? 'Open for new projects' : 'Not available'}
+                      </span>
+                    </div>
+                  </div>
+                  {/* Blinking cursor */}
+                  <motion.span
+                    animate={{ opacity: [1, 0, 1] }}
+                    transition={{ duration: 1.2, repeat: Infinity }}
+                    style={{ color: '#35D6E8', display: 'block' }}
+                  >▋</motion.span>
+                </div>
+              </motion.div>
+
+              {/* Mobile: compact photo + badge */}
+              <motion.div
+                initial={{ opacity: 0 }}
+                animate={{ opacity: 1 }}
+                transition={{ delay: 0.4 }}
+                className="lg:hidden flex flex-col items-center gap-4 -mt-4"
+              >
+                <div className="relative">
+                  <div className="absolute -inset-px rounded-2xl"
+                    style={{ background: 'linear-gradient(135deg, rgba(57,135,255,0.5), rgba(53,214,232,0.3))' }}
+                  />
+                  <div className="relative rounded-2xl overflow-hidden" style={{ width: 160, height: 200 }}
+                    onClick={() => setShowPhotoModal(true)}>
+                    <Image src="/images/profile.png" alt="Felik Kriswanto" fill
+                      className="object-cover object-top" priority />
+                  </div>
+                </div>
+                <div className="inline-flex items-center gap-2 px-3 py-1.5 rounded-full text-xs"
+                  style={{
+                    background: openToWork ? 'rgba(16,185,129,0.1)' : 'rgba(100,116,139,0.1)',
+                    border: `1px solid ${openToWork ? 'rgba(16,185,129,0.3)' : 'rgba(100,116,139,0.3)'}`,
+                    color: openToWork ? '#10b981' : '#94a3b8',
+                  }}
+                >
+                  <span className="w-1.5 h-1.5 rounded-full"
+                    style={{ background: openToWork ? '#10b981' : '#94a3b8' }} />
+                  {openToWork ? 'Open to Opportunities' : 'Not Available'}
+                </div>
               </motion.div>
 
             </div>
           </div>
-        </div>
+        </section>
 
-        {/* Footer */}
-        <motion.footer
-          initial={{ opacity: 0 }} animate={{ opacity: 1 }} transition={{ delay: 1.2, duration: 0.5 }}
-          className="py-5 relative z-10"
-          style={{ borderTop: '1px solid rgba(255,255,255,0.08)' }}
-        >
-          <div className="max-w-6xl mx-auto px-6 flex flex-col sm:flex-row items-center justify-between gap-2 text-xs"
-            style={{ color: '#475569' }}>
-            <span>&#169; {new Date().getFullYear()} Felik Kriswanto. All rights reserved.</span>
-            <span>IT Support Specialist &#183; Bekasi, Jawa Barat</span>
-          </div>
-        </motion.footer>
+        {/* ── SECTIONS ──────────────────────────────────────────────────────── */}
+        <About data={portfolioData.personal} />
+        <TechnicalSkills data={portfolioData.skillCategories} />
+        <WorkExperience data={portfolioData.experiences} />
+        <Projects data={portfolioData.projects} />
+        <QAShowcase />
+        <ContactSection />
+        <Footer data={portfolioData.personal} />
+
       </main>
 
-      {/* CONTACT MODAL */}
+      {/* ══════════════════════════════════════════════════════════════════════
+          CV MODAL
+      ══════════════════════════════════════════════════════════════════════ */}
+      <CVEmailModal isOpen={showCVModal} onClose={() => setShowCVModal(false)} />
+
+      {/* ══════════════════════════════════════════════════════════════════════
+          CONTACT MODAL
+      ══════════════════════════════════════════════════════════════════════ */}
       <AnimatePresence>
         {showContactModal && (
           <>
-            <motion.div
+            <motion.div key="contact-backdrop"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               transition={{ duration: 0.2 }}
               className="fixed inset-0 z-40 cursor-pointer"
-              style={{ background: 'rgba(5,8,20,0.7)', backdropFilter: 'blur(6px)' }}
+              style={{ background: 'rgba(5,8,20,0.75)', backdropFilter: 'blur(6px)' }}
               onClick={() => setShowContactModal(false)}
             />
-            <motion.div
-              initial={{ opacity: 0, scale: 0.92, y: 16 }}
+            <motion.div key="contact-panel"
+              initial={{ opacity: 0, scale: 0.93, y: 16 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
-              exit={{ opacity: 0, scale: 0.92, y: 16 }}
-              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-0 z-50 flex items-center justify-center px-4"
-              style={{ pointerEvents: 'none' }}
+              exit={{ opacity: 0, scale: 0.93, y: 16 }}
+              transition={{ duration: 0.25, ease: [0.22, 1, 0.36, 1] as const }}
+              className="fixed inset-0 z-50 flex items-center justify-center px-4 pointer-events-none"
             >
-              <div
-                className="relative w-full max-w-sm rounded-2xl p-6"
-                style={{ background: 'white', boxShadow: '0 24px 60px rgba(0,0,0,0.4), 0 4px 16px rgba(0,200,255,0.1)', pointerEvents: 'auto' }}
-              >
-                {/* Close */}
-                <button
-                  onClick={() => setShowContactModal(false)}
-                  className="absolute top-4 right-4 flex items-center justify-center w-8 h-8 rounded-full transition-colors hover:bg-slate-100"
-                  style={{ color: '#94a3b8' }}
-                  aria-label="Tutup"
-                >
+              <div className="relative w-full max-w-sm rounded-2xl p-6 pointer-events-auto"
+                style={{ background: 'white', boxShadow: '0 24px 60px rgba(0,0,0,0.4)' }}>
+                <button onClick={() => setShowContactModal(false)}
+                  className="absolute top-4 right-4 flex items-center justify-center w-8 h-8 rounded-full hover:bg-slate-100 transition-colors"
+                  style={{ color: '#94a3b8' }} aria-label="Close">
                   <X size={18} />
                 </button>
-
-                <div className="mb-5">
-                  <h2 className="text-lg font-bold" style={{ color: '#0f172a' }}>Hubungi Saya</h2>
-                  <p className="text-sm mt-1" style={{ color: '#94a3b8' }}>
-                    Pilih cara menghubungi yang paling nyaman untuk kamu.
-                  </p>
-                </div>
+                <h2 className="text-lg font-bold mb-1" style={{ color: '#0f172a' }}>Contact Me</h2>
+                <p className="text-sm mb-5" style={{ color: '#94a3b8' }}>Choose the most convenient way to reach me.</p>
 
                 <div className="flex flex-col gap-3">
-
                   {/* EMAIL */}
-                  <div className="flex items-center gap-3 p-4 rounded-xl"
+                  <div className="flex items-center gap-3 p-3.5 rounded-xl"
                     style={{ border: '1.5px solid #e2e8f0', background: '#f8fafc' }}>
-                    <a
-                      href="mailto:felik103@gmail.com"
+                    <a href="mailto:felik103@gmail.com"
                       onClick={() => { setShowContactModal(false); trackClick('email'); }}
-                      className="flex items-center gap-3 flex-1 min-w-0"
-                      style={{ textDecoration: 'none' }}
-                    >
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                      className="flex items-center gap-3 flex-1 min-w-0" style={{ textDecoration: 'none' }}>
+                      <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                         style={{ background: 'rgba(79,70,229,0.1)' }}>
-                        <Mail size={18} style={{ color: '#4f46e5' }} />
+                        <Mail size={17} style={{ color: '#4f46e5' }} />
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold" style={{ color: '#0f172a' }}>Email</p>
-                        <p className="text-xs mt-0.5 truncate" style={{ color: '#64748b' }}>felik103@gmail.com</p>
+                        <p className="text-xs truncate" style={{ color: '#64748b' }}>felik103@gmail.com</p>
                       </div>
                     </a>
-                    <button
-                      onClick={() => handleCopy('felik103@gmail.com', 'email')}
-                      className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-200"
+                    <button onClick={() => handleCopy('felik103@gmail.com', 'email')}
+                      className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg transition-all"
                       style={{
                         background: copiedKey === 'email' ? 'rgba(34,197,94,0.12)' : 'rgba(79,70,229,0.08)',
                         border: `1px solid ${copiedKey === 'email' ? 'rgba(34,197,94,0.3)' : 'rgba(79,70,229,0.2)'}`,
                         color: copiedKey === 'email' ? '#22c55e' : '#4f46e5',
-                      }}
-                      title="Salin email"
-                    >
-                      {copiedKey === 'email' ? <Check size={14} /> : <Copy size={14} />}
+                      }}>
+                      {copiedKey === 'email' ? <Check size={13} /> : <Copy size={13} />}
                     </button>
                   </div>
 
                   {/* WHATSAPP */}
-                  <div className="flex items-center gap-3 p-4 rounded-xl"
+                  <div className="flex items-center gap-3 p-3.5 rounded-xl"
                     style={{ border: '1.5px solid #e2e8f0', background: '#f8fafc' }}>
-                    <a
-                      href="https://wa.me/628997671236"
-                      target="_blank" rel="noopener noreferrer"
+                    <a href="https://wa.me/628997671236" target="_blank" rel="noopener noreferrer"
                       onClick={() => { setShowContactModal(false); trackClick('whatsapp'); }}
-                      className="flex items-center gap-3 flex-1 min-w-0"
-                      style={{ textDecoration: 'none' }}
-                    >
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                      className="flex items-center gap-3 flex-1 min-w-0" style={{ textDecoration: 'none' }}>
+                      <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                         style={{ background: '#25d366' }}>
-                        <WhatsAppIcon size={18} color="white" />
+                        <WhatsAppIcon size={17} color="white" />
                       </div>
                       <div className="min-w-0">
                         <p className="text-sm font-semibold" style={{ color: '#0f172a' }}>WhatsApp</p>
-                        <p className="text-xs mt-0.5" style={{ color: '#64748b' }}>+62 899-7671-236</p>
+                        <p className="text-xs" style={{ color: '#64748b' }}>+62 899-7671-236</p>
                       </div>
                     </a>
-                    <button
-                      onClick={() => handleCopy('+628997671236', 'wa')}
-                      className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-200"
+                    <button onClick={() => handleCopy('+628997671236', 'wa')}
+                      className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg transition-all"
                       style={{
                         background: copiedKey === 'wa' ? 'rgba(34,197,94,0.12)' : 'rgba(37,211,102,0.1)',
                         border: `1px solid ${copiedKey === 'wa' ? 'rgba(34,197,94,0.3)' : 'rgba(37,211,102,0.25)'}`,
                         color: copiedKey === 'wa' ? '#22c55e' : '#25d366',
-                      }}
-                      title="Salin nomor WhatsApp"
-                    >
-                      {copiedKey === 'wa' ? <Check size={14} /> : <Copy size={14} />}
+                      }}>
+                      {copiedKey === 'wa' ? <Check size={13} /> : <Copy size={13} />}
                     </button>
                   </div>
 
-                  {/* ALAMAT */}
-                  <div className="flex items-center gap-3 p-4 rounded-xl"
+                  {/* ADDRESS */}
+                  <div className="flex items-center gap-3 p-3.5 rounded-xl"
                     style={{ border: '1.5px solid #e2e8f0', background: '#f8fafc' }}>
-                    <a
-                      href="https://maps.app.goo.gl/uqjJA3jEqLzDSdB88"
-                      target="_blank" rel="noopener noreferrer"
+                    <a href="https://maps.app.goo.gl/uqjJA3jEqLzDSdB88" target="_blank" rel="noopener noreferrer"
                       onClick={() => trackClick('address')}
-                      className="flex items-center gap-3 flex-1 min-w-0"
-                      style={{ textDecoration: 'none' }}
-                    >
-                      <div className="w-10 h-10 rounded-xl flex items-center justify-center flex-shrink-0"
+                      className="flex items-center gap-3 flex-1 min-w-0" style={{ textDecoration: 'none' }}>
+                      <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
                         style={{ background: 'rgba(239,68,68,0.1)' }}>
-                        <MapPin size={18} style={{ color: '#ef4444' }} />
+                        <MapPin size={17} style={{ color: '#ef4444' }} />
                       </div>
                       <div className="min-w-0">
-                        <p className="text-sm font-semibold" style={{ color: '#0f172a' }}>Alamat</p>
-                        <p className="text-xs mt-0.5" style={{ color: '#64748b' }}>Bekasi Timur Regensi Blok F7 No 15, RT 02 RW 014,</p>
-                        <p className="text-xs" style={{ color: '#64748b' }}>Kel. Cimuning, Kec. Mustika Jaya, Kota Bekasi 17155</p>
+                        <p className="text-sm font-semibold" style={{ color: '#0f172a' }}>Address</p>
+                        <p className="text-xs" style={{ color: '#64748b' }}>Bekasi Timur Regensi, Kota Bekasi 17155</p>
                       </div>
                     </a>
-                    <button
-                      onClick={() => handleCopy('Bekasi Timur Regensi Blok F7 No 15, RT 02 RW 014, Kel. Cimuning, Kec. Mustika Jaya, Kota Bekasi 17155', 'alamat')}
-                      className="flex-shrink-0 flex items-center justify-center w-8 h-8 rounded-lg transition-all duration-200"
+                    <button onClick={() => handleCopy('Bekasi Timur Regensi Blok F7 No 15, RT 02 RW 014, Kel. Cimuning, Kec. Mustika Jaya, Kota Bekasi 17155', 'alamat')}
+                      className="shrink-0 w-8 h-8 flex items-center justify-center rounded-lg transition-all"
                       style={{
                         background: copiedKey === 'alamat' ? 'rgba(34,197,94,0.12)' : 'rgba(239,68,68,0.08)',
                         border: `1px solid ${copiedKey === 'alamat' ? 'rgba(34,197,94,0.3)' : 'rgba(239,68,68,0.2)'}`,
                         color: copiedKey === 'alamat' ? '#22c55e' : '#ef4444',
-                      }}
-                      title="Salin alamat"
-                    >
-                      {copiedKey === 'alamat' ? <Check size={14} /> : <Copy size={14} />}
+                      }}>
+                      {copiedKey === 'alamat' ? <Check size={13} /> : <Copy size={13} />}
                     </button>
                   </div>
-
                 </div>
               </div>
             </motion.div>
@@ -497,65 +480,39 @@ export default function Home() {
         )}
       </AnimatePresence>
 
-      {/* PHOTO LIGHTBOX */}
+      {/* ══════════════════════════════════════════════════════════════════════
+          PHOTO LIGHTBOX
+      ══════════════════════════════════════════════════════════════════════ */}
       <AnimatePresence>
         {showPhotoModal && (
           <>
-            {/* Backdrop */}
-            <motion.div
-              initial={{ opacity: 0 }}
-              animate={{ opacity: 1 }}
-              exit={{ opacity: 0 }}
-              transition={{ duration: 0.25 }}
+            <motion.div key="photo-backdrop"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-50 cursor-pointer"
-              style={{ background: 'rgba(5,8,20,0.92)', backdropFilter: 'blur(16px)' }}
+              style={{ background: 'rgba(5,8,20,0.93)', backdropFilter: 'blur(16px)' }}
               onClick={() => setShowPhotoModal(false)}
             />
-
-            {/* Photo */}
-            <motion.div
-              initial={{ opacity: 0, scale: 0.85 }}
+            <motion.div key="photo-panel"
+              initial={{ opacity: 0, scale: 0.88 }}
               animate={{ opacity: 1, scale: 1 }}
-              exit={{ opacity: 0, scale: 0.85 }}
-              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] }}
-              className="fixed inset-0 z-50 flex items-center justify-center p-6"
-              style={{ pointerEvents: 'none' }}
+              exit={{ opacity: 0, scale: 0.88 }}
+              transition={{ duration: 0.3, ease: [0.22, 1, 0.36, 1] as const }}
+              className="fixed inset-0 z-50 flex items-center justify-center p-6 pointer-events-none"
             >
-              <div className="relative" style={{ pointerEvents: 'auto' }}>
-                {/* Close button */}
-                <button
-                  onClick={() => setShowPhotoModal(false)}
+              <div className="relative pointer-events-auto">
+                <button onClick={() => setShowPhotoModal(false)}
                   className="absolute -top-4 -right-4 z-10 flex items-center justify-center w-9 h-9 rounded-full transition-colors"
-                  style={{ background: 'rgba(0,200,255,0.15)', border: '1px solid rgba(0,200,255,0.3)', color: '#00c8ff' }}
-                >
+                  style={{ background: 'rgba(57,135,255,0.15)', border: '1px solid rgba(57,135,255,0.3)', color: '#3987FF' }}>
                   <X size={18} />
                 </button>
-
-                {/* Photo container — uncroppedm full photo */}
-                <div
-                  className="rounded-2xl overflow-hidden"
-                  style={{
-                    boxShadow: '0 0 60px rgba(0,200,255,0.25), 0 0 0 2px rgba(0,200,255,0.4)',
-                  }}
-                >
+                <div className="rounded-2xl overflow-hidden"
+                  style={{ boxShadow: '0 0 60px rgba(57,135,255,0.2), 0 0 0 1.5px rgba(57,135,255,0.4)' }}>
                   {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src="/images/profile.png"
-                    alt="Felik Kriswanto"
-                    style={{
-                      display: 'block',
-                      maxWidth: '85vw',
-                      maxHeight: '80vh',
-                      width: 'auto',
-                      height: 'auto',
-                      objectFit: 'contain',
-                    }}
-                  />
+                  <img src="/images/profile.png" alt="Felik Kriswanto"
+                    style={{ display: 'block', maxWidth: '85vw', maxHeight: '82vh', width: 'auto', height: 'auto' }} />
                 </div>
-
-                {/* Caption */}
-                <p className="text-center mt-3 text-sm font-medium" style={{ color: '#94a3b8' }}>
-                  Felik Kriswanto — IT Support Specialist
+                <p className="text-center mt-3 text-sm" style={{ color: '#94a3b8' }}>
+                  Felik Kriswanto — IT Support & IT QA Specialist
                 </p>
               </div>
             </motion.div>

@@ -3,25 +3,26 @@
 @tailwind utilities;
 
 :root {
-  /* Background layers — lighter navy/slate palette */
-  --color-bg-primary:    #0f1117;
-  --color-bg-secondary:  #161b27;
-  --color-bg-card:       #1e2535;
-  --color-bg-elevated:   #252d40;
+  /* Background layers */
+  --color-bg-primary:    #0B1220;
+  --color-bg-secondary:  #111C2E;
+  --color-bg-card:       #17243A;
+  --color-bg-elevated:   #1E2E47;
 
-  /* Accent — brighter violet-blue */
-  --color-accent:        #818cf8;
-  --color-accent-light:  #a5b4fc;
-  --color-accent-glow:   rgba(129, 140, 248, 0.20);
+  /* Accent */
+  --color-accent:        #3987FF;
+  --color-accent-light:  #6AABFF;
+  --color-accent-glow:   rgba(57, 135, 255, 0.20);
+  --color-accent-secondary: #35D6E8;
 
-  /* Text — brighter */
-  --color-text-primary:  #f8fafc;
-  --color-text-secondary:#cbd5e1;
+  /* Text */
+  --color-text-primary:  #F5F7FA;
+  --color-text-secondary:#A8B3C5;
   --color-text-muted:    #64748b;
 
   /* Border */
-  --color-border:        #2a3347;
-  --color-border-accent: rgba(129, 140, 248, 0.35);
+  --color-border:        rgba(57, 135, 255, 0.15);
+  --color-border-accent: rgba(53, 214, 232, 0.25);
 
   /* Status */
   --color-success:       #34d399;
@@ -41,6 +42,40 @@ body {
 
 * {
   box-sizing: border-box;
+}
+
+/* ── Utility Classes ──────────────────────────────────────────── */
+
+.glass-card {
+  background: rgba(23, 36, 58, 0.7);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border: 1px solid var(--color-border);
+  border-radius: 0.75rem;
+}
+
+.tech-grid-bg {
+  background-image: radial-gradient(
+    circle,
+    rgba(57, 135, 255, 0.08) 1px,
+    transparent 1px
+  );
+  background-size: 32px 32px;
+}
+
+.gradient-text {
+  background: linear-gradient(135deg, #3987FF 0%, #35D6E8 100%);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+
+.section-container {
+  max-width: 72rem; /* 6xl = 1152px */
+  margin-left: auto;
+  margin-right: auto;
+  padding-left: 1.5rem;
+  padding-right: 1.5rem;
 }
 
 @media print {

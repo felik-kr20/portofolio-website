@@ -1,4 +1,4 @@
-﻿// â”€â”€â”€ Personal Info â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+﻿// --- Personal Info -----------------------------------------------------------
 
 export interface SocialLink {
   platform: 'linkedin' | 'instagram' | 'email';
@@ -30,7 +30,7 @@ export interface PersonalInfo {
   contact: ContactInfo;
 }
 
-// â”€â”€â”€ Responsibilities (What I Do) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// --- Responsibilities --------------------------------------------------------
 
 export interface Responsibility {
   id: string;
@@ -39,7 +39,7 @@ export interface Responsibility {
   icon: string;
 }
 
-// â”€â”€â”€ Technical Skills â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// --- Technical Skills --------------------------------------------------------
 
 export interface Skill {
   name: string;
@@ -52,7 +52,7 @@ export interface SkillCategory {
   skills: Skill[];
 }
 
-// â”€â”€â”€ Work Experience â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// --- Work Experience ---------------------------------------------------------
 
 export interface WorkExperience {
   id: string;
@@ -67,7 +67,7 @@ export interface WorkExperience {
   technologies?: string[];
 }
 
-// â”€â”€â”€ Projects â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// --- Projects ----------------------------------------------------------------
 
 export interface Project {
   id: string;
@@ -81,7 +81,17 @@ export interface Project {
   imageAlt: string;
 }
 
-// â”€â”€â”€ Tools & Technologies â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// --- Certifications ----------------------------------------------------------
+
+export interface Certification {
+  id: string;
+  name: string;
+  issuer: string;
+  year: string;
+  credentialId?: string;
+}
+
+// --- Tools & Technologies ----------------------------------------------------
 
 export interface Tool {
   id: string;
@@ -90,7 +100,7 @@ export interface Tool {
   category: string;
 }
 
-// â”€â”€â”€ Root Data Export â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// --- Root Data Export --------------------------------------------------------
 
 export interface PortfolioData {
   personal: PersonalInfo;
@@ -99,22 +109,23 @@ export interface PortfolioData {
   experiences: WorkExperience[];
   projects: Project[];
   tools: Tool[];
+  certifications: Certification[];
 }
 
-// â”€â”€â”€ Portfolio Data â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+// --- Portfolio Data ----------------------------------------------------------
 
 export const portfolioData: PortfolioData = {
-  // â”€â”€ Personal Info â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // -- Personal Info ----------------------------------------------------------
   personal: {
     name: 'Felik Kriswanto',
     title: 'IT Support & Technical Support Specialist',
     tagline: 'Turning complex tech problems into seamless solutions.',
     bio: 'Profesional IT Support dengan pengalaman lebih dari 4 tahun dalam technical support, implementasi sistem, testing aplikasi, dan project handling. Terbiasa menjadi PIC project dan berkolaborasi lintas tim untuk memastikan sistem berjalan optimal.',
     aboutBio:
-      'Saya Felik Kriswanto, lulusan S1 Teknik Informatika konsentrasi Networking dari STMIK Nusa Mandiri Jakarta dengan IPK 3,61. Saya memiliki rekam jejak yang solid dalam IT Service, mulai dari dukungan teknis end-user, implementasi dan testing aplikasi bisnis (HRMS, POS/Kasir, TMS, Website System), hingga menjadi PIC project di lingkungan enterprise. Saya dikenal sebagai pribadi yang teliti, komunikatif, dan adaptifâ€”selalu siap menghadapi tantangan teknologi baru dengan pendekatan yang terstruktur dan berorientasi pada solusi.',
+      'Saya Felik Kriswanto, lulusan S1 Teknik Informatika konsentrasi Networking dari STMIK Nusa Mandiri Jakarta dengan IPK 3,61. Saya memiliki rekam jejak yang solid dalam IT Service, mulai dari dukungan teknis end-user, implementasi dan testing aplikasi bisnis (HRMS, POS/Kasir, TMS, Website System), hingga menjadi PIC project di lingkungan enterprise. Saya dikenal sebagai pribadi yang teliti, komunikatif, dan adaptif\u2014selalu siap menghadapi tantangan teknologi baru dengan pendekatan yang terstruktur dan berorientasi pada solusi.',
     highlights: [
       { label: 'Tahun Pengalaman', value: '4+', icon: 'Briefcase' },
-      { label: 'Project Ditangani', value: '5+', icon: 'CheckCircle' },
+      { label: 'Project Ditangani', value: '9+', icon: 'CheckCircle' },
       { label: 'Sertifikasi', value: '4', icon: 'Award' },
     ],
     profileImage: '/images/profile.jpg',
@@ -137,7 +148,7 @@ export const portfolioData: PortfolioData = {
     },
   },
 
-  // â”€â”€ Responsibilities (What I Do) â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // -- Responsibilities -------------------------------------------------------
   responsibilities: [
     {
       id: 'resp-1',
@@ -197,7 +208,7 @@ export const portfolioData: PortfolioData = {
     },
   ],
 
-  // â”€â”€ Technical Skills â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // -- Technical Skills -------------------------------------------------------
   skillCategories: [
     {
       id: 'cat-os',
@@ -247,7 +258,7 @@ export const portfolioData: PortfolioData = {
         { name: 'Carbon Black EDR (APP/CTR)', level: 'intermediate' },
         { name: 'Host to Host Monitoring', level: 'intermediate' },
         { name: 'Security Software Implementation', level: 'intermediate' },
-       ],
+      ],
     },
     {
       id: 'cat-datatools',
@@ -278,7 +289,7 @@ export const portfolioData: PortfolioData = {
     },
   ],
 
-  // â”€â”€ Work Experience â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // -- Work Experience --------------------------------------------------------
   experiences: [
     {
       id: 'exp-1',
@@ -370,14 +381,14 @@ export const portfolioData: PortfolioData = {
     },
   ],
 
-  // â”€â”€ Projects â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // -- Projects ---------------------------------------------------------------
   projects: [
     {
       id: 'proj-1',
       title: 'Implementasi TMS, Petty Cash & Website System',
       category: 'Project Implementation',
       description:
-        'Menjadi PIC Project untuk tiga sistem sekaligus di PT Dino Logistics Perkasa: Tracking Management System (TMS), Petty Cash System, dan Website Systemâ€”dari setup, testing, hingga go-live.',
+        'Menjadi PIC Project untuk tiga sistem sekaligus di PT Dino Logistics Perkasa: Tracking Management System (TMS), Petty Cash System, dan Website System\u2014dari setup, testing, hingga go-live.',
       role: 'Project PIC / IT Service Staff',
       technologies: [
         'TMS', 'Petty Cash System', 'Website System', 'Testing & QA',
@@ -432,9 +443,84 @@ export const portfolioData: PortfolioData = {
       image: '/images/projects/project-4.jpg',
       imageAlt: 'Instalasi UMPC pada kendaraan berat di area pertambangan KPC Kalimantan',
     },
+    {
+      id: 'proj-5',
+      title: 'Implementasi & Testing Vireo POS',
+      category: 'Application Implementation',
+      description:
+        'Melakukan testing dan implementasi aplikasi kasir Vireo POS untuk customer UMKM, mencakup setup sistem, pengujian fungsional, dan pelatihan pengguna.',
+      role: 'IT Service Staff / QA Testing',
+      technologies: [
+        'POS/Kasir', 'Functional Testing', 'User Training',
+      ],
+      keyContribution:
+        'Melakukan quality assurance dan functional testing aplikasi kasir dari sisi pengguna, kemudian setup dan implementasi sistem untuk customer UMKM hingga siap beroperasi.',
+      image: '/images/projects/project-5.jpg',
+      imageAlt: 'Implementasi Vireo POS untuk customer UMKM',
+    },
+    {
+      id: 'proj-6',
+      title: 'Visualization Sequence Stacking for Big Part',
+      category: 'System Development',
+      description:
+        'Mendukung implementasi sistem visualisasi urutan stacking material besar di area pertambangan batu bara KPC Kalimantan Timur untuk meningkatkan efisiensi operasional lapangan.',
+      role: 'IT Staff',
+      technologies: [
+        'UMPC', 'Visualization System', 'Field Support',
+      ],
+      keyContribution:
+        'Terlibat dalam instalasi dan konfigurasi perangkat pendukung sistem visualisasi urutan stacking, serta melakukan pengecekan dan troubleshooting di lingkungan pertambangan.',
+      image: '/images/projects/project-6.jpg',
+      imageAlt: 'Sistem visualisasi stacking material besar di KPC Kalimantan Timur',
+    },
+    {
+      id: 'proj-7',
+      title: 'Messaging Channel',
+      category: 'Integration',
+      description:
+        'Mendukung layanan teknis untuk sistem messaging/komunikasi internal yang digunakan oleh klien PT Sentra Inovasi Solusindo.',
+      role: 'IT Service Staff',
+      technologies: [
+        'Messaging System', 'IT Support', 'Technical Service',
+      ],
+      keyContribution:
+        'Memberikan dukungan teknis dan troubleshooting untuk sistem messaging channel, memastikan layanan komunikasi internal berjalan tanpa gangguan.',
+      image: '/images/projects/project-7.jpg',
+      imageAlt: 'Sistem Messaging Channel internal',
+    },
+    {
+      id: 'proj-8',
+      title: 'Bonusmu.id',
+      category: 'Web Application',
+      description:
+        'Mendukung layanan teknis untuk platform manajemen bonus Bonusmu.id, termasuk support pengguna dan penanganan kendala teknis aplikasi.',
+      role: 'IT Service Staff',
+      technologies: [
+        'Web Application', 'IT Support', 'User Support',
+      ],
+      keyContribution:
+        'Memberikan dukungan teknis end-user untuk platform Bonusmu.id, menangani kendala teknis dan memastikan platform beroperasi dengan baik untuk para pengguna.',
+      image: '/images/projects/project-8.jpg',
+      imageAlt: 'Platform manajemen bonus Bonusmu.id',
+    },
+    {
+      id: 'proj-9',
+      title: 'Carbon Black EDR Implementation — PT Telkomsel',
+      category: 'Security Implementation',
+      description:
+        'Implementasi solusi Endpoint Detection and Response (EDR) Carbon Black pada infrastruktur PT Telkomsel melalui PT Lintas Teknologi Indonesia untuk meningkatkan keamanan endpoint.',
+      role: 'IT Support',
+      technologies: [
+        'Carbon Black EDR', 'Endpoint Security', 'Windows',
+      ],
+      keyContribution:
+        'Melaksanakan deployment Carbon Black EDR (APP/CTR) secara sistematis pada seluruh endpoint target PT Telkomsel, memastikan konfigurasi sesuai standar keamanan dan membuat laporan progress harian.',
+      image: '/images/projects/project-9.jpg',
+      imageAlt: 'Implementasi Carbon Black EDR di PT Telkomsel',
+    },
   ],
 
-  // â”€â”€ Tools & Technologies â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
+  // -- Tools & Technologies ---------------------------------------------------
   tools: [
     { id: 'tool-windows',     name: 'Windows',          icon: 'Monitor',      category: 'OS' },
     { id: 'tool-linux',       name: 'Linux Server',     icon: 'Terminal',     category: 'OS' },
@@ -457,5 +543,32 @@ export const portfolioData: PortfolioData = {
     { id: 'tool-o365',        name: 'Office 365',       icon: 'Briefcase',    category: 'Productivity' },
     { id: 'tool-db',          name: 'Database',         icon: 'Database',     category: 'Data' },
   ],
-};
 
+  // -- Certifications ---------------------------------------------------------
+  certifications: [
+    {
+      id: 'cert-1',
+      name: 'Network Administration',
+      issuer: 'Balai Pelatihan dan Pengembangan Teknologi dan Komunikasi',
+      year: '2016',
+    },
+    {
+      id: 'cert-2',
+      name: 'Cisco Certified Network Associate (CCNA)',
+      issuer: 'Cisco Networking Academy',
+      year: '2016',
+    },
+    {
+      id: 'cert-3',
+      name: 'Networking Device',
+      issuer: 'Balai Pelatihan dan Pengembangan Teknologi dan Komunikasi',
+      year: '2016',
+    },
+    {
+      id: 'cert-4',
+      name: 'Kompetensi Komputer Jaringan',
+      issuer: 'LSP P1 SMK Tinta Emas Indonesia',
+      year: '2016',
+    },
+  ],
+};

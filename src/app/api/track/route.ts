@@ -12,10 +12,14 @@ export async function POST(req: NextRequest) {
       await recordView(env);
     } else if (type === 'click' && body.target) {
       await recordClick(body.target as 'email' | 'whatsapp' | 'address' | 'instagram' | 'linkedin', env);
+    } else {
+      return NextResponse.json({ ok: false, error: 'Invalid type or missing target' }, { status: 400 });
     }
+
     return NextResponse.json({ ok: true });
   } catch (err) {
-    console.error('Track error:', err);
-    return NextResponse.json({ ok: false }, { status: 400 });
+    // Log error lengkap ke server console untuk debugging
+    console.error('[/api/track] Error:', err instanceof Error ? err.message : err);
+    return NextResponse.json({ ok: false, error: err instanceof Error ? err.message : 'Internal error' }, { status: 500 });
   }
 }
