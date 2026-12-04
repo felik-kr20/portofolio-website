@@ -366,8 +366,8 @@ export default function Home() {
                         </div>
                         {/* Active indicator */}
                         {isActive && (
-                          <div className="absolute top-3 right-3 w-2 h-2 rounded-full"
-                            style={{ background: '#2563EB' }} />
+                          <span className="w-2 h-2 rounded-full self-end ml-auto"
+                            style={{ background: '#2563EB', flexShrink: 0 }} />
                         )}
                       </motion.button>
                     );
@@ -426,12 +426,17 @@ export default function Home() {
             <motion.div key="cp-mobile"
               initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
               transition={{ type: 'spring', damping: 30, stiffness: 300 }}
-              className="fixed bottom-0 left-0 right-0 z-50 sm:hidden"
+              className="fixed z-50 sm:hidden"
               style={{
+                bottom: 0,
+                left: 0,
+                right: 0,
+                width: '100%',
                 background: '#fff',
                 borderRadius: '20px 20px 0 0',
                 boxShadow: '0 -8px 40px rgba(0,0,0,0.15)',
-                paddingBottom: 'env(safe-area-inset-bottom, 16px)',
+                paddingBottom: 'env(safe-area-inset-bottom, 20px)',
+                margin: 0,
               }}
             >
               {/* Drag handle */}
