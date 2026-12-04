@@ -51,6 +51,88 @@ function WhatsAppIcon({ size = 18, color }: { size?: number; color?: string }) {
   );
 }
 
+// ─── Reusable contact modal items ────────────────────────────────────────────
+
+function ContactModalItems({
+  copiedKey,
+  onCopy,
+  onClose,
+}: {
+  copiedKey: string | null;
+  onCopy: (text: string, key: string) => void;
+  onClose: () => void;
+}) {
+  return (
+    <div className="flex flex-col gap-2.5">
+      {/* Email */}
+      <div className="flex items-center gap-3 p-3.5 rounded-xl"
+        style={{ border: '1px solid #E2E8F0', background: '#F8FAFF' }}>
+        <a href="mailto:felik103@gmail.com"
+          onClick={() => { onClose(); trackClick('email'); }}
+          className="flex items-center gap-3 flex-1 min-w-0" style={{ textDecoration: 'none' }}>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+            style={{ background: 'rgba(37,99,235,0.1)' }}>
+            <Mail size={18} style={{ color: '#2563EB' }} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold" style={{ color: '#17243A' }}>Email</p>
+            <p className="text-xs truncate" style={{ color: '#526176' }}>felik103@gmail.com</p>
+          </div>
+        </a>
+        <button onClick={() => onCopy('felik103@gmail.com', 'email')}
+          className="w-8 h-8 flex items-center justify-center rounded-lg shrink-0 transition-all"
+          style={{ background: copiedKey === 'email' ? 'rgba(22,163,74,0.1)' : '#F1F5F9', color: copiedKey === 'email' ? '#16A34A' : '#94A3B8', border: '1px solid #E2E8F0' }}>
+          {copiedKey === 'email' ? <Check size={13} /> : <Copy size={13} />}
+        </button>
+      </div>
+
+      {/* WhatsApp */}
+      <div className="flex items-center gap-3 p-3.5 rounded-xl"
+        style={{ border: '1px solid #E2E8F0', background: '#F8FAFF' }}>
+        <a href="https://wa.me/628997671236" target="_blank" rel="noopener noreferrer"
+          onClick={() => { onClose(); trackClick('whatsapp'); }}
+          className="flex items-center gap-3 flex-1 min-w-0" style={{ textDecoration: 'none' }}>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+            style={{ background: '#25d366' }}>
+            <WhatsAppIcon size={18} color="white" />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold" style={{ color: '#17243A' }}>WhatsApp</p>
+            <p className="text-xs" style={{ color: '#526176' }}>+62 899-7671-236</p>
+          </div>
+        </a>
+        <button onClick={() => onCopy('+628997671236', 'wa')}
+          className="w-8 h-8 flex items-center justify-center rounded-lg shrink-0 transition-all"
+          style={{ background: copiedKey === 'wa' ? 'rgba(22,163,74,0.1)' : '#F1F5F9', color: copiedKey === 'wa' ? '#16A34A' : '#94A3B8', border: '1px solid #E2E8F0' }}>
+          {copiedKey === 'wa' ? <Check size={13} /> : <Copy size={13} />}
+        </button>
+      </div>
+
+      {/* Address */}
+      <div className="flex items-center gap-3 p-3.5 rounded-xl"
+        style={{ border: '1px solid #E2E8F0', background: '#F8FAFF' }}>
+        <a href="https://maps.app.goo.gl/uqjJA3jEqLzDSdB88" target="_blank" rel="noopener noreferrer"
+          onClick={() => trackClick('address')}
+          className="flex items-center gap-3 flex-1 min-w-0" style={{ textDecoration: 'none' }}>
+          <div className="w-10 h-10 rounded-xl flex items-center justify-center shrink-0"
+            style={{ background: 'rgba(220,38,38,0.1)' }}>
+            <MapPin size={18} style={{ color: '#DC2626' }} />
+          </div>
+          <div className="min-w-0">
+            <p className="text-sm font-semibold" style={{ color: '#17243A' }}>Alamat</p>
+            <p className="text-xs" style={{ color: '#526176' }}>Bekasi Timur Regensi, Kota Bekasi 17155</p>
+          </div>
+        </a>
+        <button onClick={() => onCopy('Bekasi Timur Regensi Blok F7 No 15, RT 02 RW 014, Kel. Cimuning, Kec. Mustika Jaya, Kota Bekasi 17155', 'alamat')}
+          className="w-8 h-8 flex items-center justify-center rounded-lg shrink-0 transition-all"
+          style={{ background: copiedKey === 'alamat' ? 'rgba(22,163,74,0.1)' : '#F1F5F9', color: copiedKey === 'alamat' ? '#16A34A' : '#94A3B8', border: '1px solid #E2E8F0' }}>
+          {copiedKey === 'alamat' ? <Check size={13} /> : <Copy size={13} />}
+        </button>
+      </div>
+    </div>
+  );
+}
+
 // ─── Main component ───────────────────────────────────────────────────────────
 
 export default function Home() {
@@ -332,17 +414,56 @@ export default function Home() {
       <AnimatePresence>
         {showContactModal && (
           <>
+            {/* Backdrop */}
             <motion.div key="cb"
               initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+              transition={{ duration: 0.2 }}
               className="fixed inset-0 z-40 cursor-pointer"
               style={{ background: 'rgba(17,24,39,0.5)', backdropFilter: 'blur(4px)' }}
               onClick={() => setShowContactModal(false)} />
-            <motion.div key="cp"
+
+            {/* Mobile: bottom sheet */}
+            <motion.div key="cp-mobile"
+              initial={{ y: '100%' }} animate={{ y: 0 }} exit={{ y: '100%' }}
+              transition={{ type: 'spring', damping: 30, stiffness: 300 }}
+              className="fixed bottom-0 left-0 right-0 z-50 sm:hidden"
+              style={{
+                background: '#fff',
+                borderRadius: '20px 20px 0 0',
+                boxShadow: '0 -8px 40px rgba(0,0,0,0.15)',
+                paddingBottom: 'env(safe-area-inset-bottom, 16px)',
+              }}
+            >
+              {/* Drag handle */}
+              <div className="flex justify-center pt-3 pb-1">
+                <div className="w-10 h-1 rounded-full" style={{ background: '#E2E8F0' }} />
+              </div>
+              {/* Content */}
+              <div className="px-5 pb-6 pt-3">
+                <div className="flex items-center justify-between mb-1">
+                  <h2 className="text-lg font-bold" style={{ color: '#17243A' }}>Hubungi Saya</h2>
+                  <button onClick={() => setShowContactModal(false)}
+                    className="w-8 h-8 flex items-center justify-center rounded-full"
+                    style={{ background: '#F1F5F9', color: '#94A3B8' }}>
+                    <X size={16} />
+                  </button>
+                </div>
+                <p className="text-sm mb-4" style={{ color: '#526176' }}>Pilih cara yang paling nyaman.</p>
+                <ContactModalItems
+                  copiedKey={copiedKey}
+                  onCopy={handleCopy}
+                  onClose={() => setShowContactModal(false)}
+                />
+              </div>
+            </motion.div>
+
+            {/* Desktop: centered modal */}
+            <motion.div key="cp-desktop"
               initial={{ opacity: 0, scale: 0.95, y: 12 }}
               animate={{ opacity: 1, scale: 1, y: 0 }}
               exit={{ opacity: 0, scale: 0.95, y: 12 }}
               transition={{ duration: 0.22 }}
-              className="fixed inset-0 z-50 flex items-center justify-center px-4 pointer-events-none"
+              className="fixed inset-0 z-50 hidden sm:flex items-center justify-center px-4 pointer-events-none"
             >
               <div className="relative w-full max-w-sm rounded-2xl p-6 pointer-events-auto"
                 style={{ background: '#fff', boxShadow: '0 20px 60px rgba(0,0,0,0.15)', border: '1px solid #E2E8F0' }}>
@@ -351,71 +472,11 @@ export default function Home() {
                   style={{ color: '#94A3B8' }}><X size={16} /></button>
                 <h2 className="text-lg font-bold mb-1" style={{ color: '#17243A' }}>Hubungi Saya</h2>
                 <p className="text-sm mb-5" style={{ color: '#526176' }}>Pilih cara yang paling nyaman.</p>
-                <div className="flex flex-col gap-2.5">
-                  {/* Email */}
-                  <div className="flex items-center gap-3 p-3.5 rounded-xl"
-                    style={{ border: '1px solid #E2E8F0', background: '#F8FAFF' }}>
-                    <a href="mailto:felik103@gmail.com"
-                      onClick={() => { setShowContactModal(false); trackClick('email'); }}
-                      className="flex items-center gap-3 flex-1 min-w-0" style={{ textDecoration: 'none' }}>
-                      <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-                        style={{ background: 'rgba(37,99,235,0.08)' }}>
-                        <Mail size={16} style={{ color: '#2563EB' }} />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold" style={{ color: '#17243A' }}>Email</p>
-                        <p className="text-xs truncate" style={{ color: '#526176' }}>felik103@gmail.com</p>
-                      </div>
-                    </a>
-                    <button onClick={() => handleCopy('felik103@gmail.com', 'email')}
-                      className="w-7 h-7 flex items-center justify-center rounded-lg"
-                      style={{ background: copiedKey === 'email' ? 'rgba(22,163,74,0.1)' : '#F1F5F9', color: copiedKey === 'email' ? '#16A34A' : '#94A3B8' }}>
-                      {copiedKey === 'email' ? <Check size={12} /> : <Copy size={12} />}
-                    </button>
-                  </div>
-                  {/* WhatsApp */}
-                  <div className="flex items-center gap-3 p-3.5 rounded-xl"
-                    style={{ border: '1px solid #E2E8F0', background: '#F8FAFF' }}>
-                    <a href="https://wa.me/628997671236" target="_blank" rel="noopener noreferrer"
-                      onClick={() => { setShowContactModal(false); trackClick('whatsapp'); }}
-                      className="flex items-center gap-3 flex-1 min-w-0" style={{ textDecoration: 'none' }}>
-                      <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-                        style={{ background: '#25d366' }}>
-                        <WhatsAppIcon size={16} color="white" />
-                      </div>
-                      <div>
-                        <p className="text-sm font-semibold" style={{ color: '#17243A' }}>WhatsApp</p>
-                        <p className="text-xs" style={{ color: '#526176' }}>+62 899-7671-236</p>
-                      </div>
-                    </a>
-                    <button onClick={() => handleCopy('+628997671236', 'wa')}
-                      className="w-7 h-7 flex items-center justify-center rounded-lg"
-                      style={{ background: copiedKey === 'wa' ? 'rgba(22,163,74,0.1)' : '#F1F5F9', color: copiedKey === 'wa' ? '#16A34A' : '#94A3B8' }}>
-                      {copiedKey === 'wa' ? <Check size={12} /> : <Copy size={12} />}
-                    </button>
-                  </div>
-                  {/* Address */}
-                  <div className="flex items-center gap-3 p-3.5 rounded-xl"
-                    style={{ border: '1px solid #E2E8F0', background: '#F8FAFF' }}>
-                    <a href="https://maps.app.goo.gl/uqjJA3jEqLzDSdB88" target="_blank" rel="noopener noreferrer"
-                      onClick={() => trackClick('address')}
-                      className="flex items-center gap-3 flex-1 min-w-0" style={{ textDecoration: 'none' }}>
-                      <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-                        style={{ background: 'rgba(220,38,38,0.08)' }}>
-                        <MapPin size={16} style={{ color: '#DC2626' }} />
-                      </div>
-                      <div className="min-w-0">
-                        <p className="text-sm font-semibold" style={{ color: '#17243A' }}>Alamat</p>
-                        <p className="text-xs" style={{ color: '#526176' }}>Bekasi Timur Regensi, Kota Bekasi 17155</p>
-                      </div>
-                    </a>
-                    <button onClick={() => handleCopy('Bekasi Timur Regensi Blok F7 No 15, RT 02 RW 014, Kel. Cimuning, Kec. Mustika Jaya, Kota Bekasi 17155', 'alamat')}
-                      className="w-7 h-7 flex items-center justify-center rounded-lg"
-                      style={{ background: copiedKey === 'alamat' ? 'rgba(22,163,74,0.1)' : '#F1F5F9', color: copiedKey === 'alamat' ? '#16A34A' : '#94A3B8' }}>
-                      {copiedKey === 'alamat' ? <Check size={12} /> : <Copy size={12} />}
-                    </button>
-                  </div>
-                </div>
+                <ContactModalItems
+                  copiedKey={copiedKey}
+                  onCopy={handleCopy}
+                  onClose={() => setShowContactModal(false)}
+                />
               </div>
             </motion.div>
           </>
