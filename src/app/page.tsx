@@ -189,7 +189,7 @@ export default function Home() {
         {/* ── HERO / LANDING ─────────────────────────────────────────────── */}
         <section
           id="hero"
-          className="min-h-screen flex items-center"
+          className="min-h-screen flex items-center overflow-hidden relative"
           style={{ background: 'linear-gradient(150deg, #F5F7FB 0%, #EEF2F9 50%, #E8F0FE 100%)' }}
         >
           {/* Decorative blobs */}
