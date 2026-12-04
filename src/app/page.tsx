@@ -2,11 +2,13 @@
 
 import { useState, useEffect } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Download, ArrowRight, Briefcase, CheckCircle2, Mail, X, Linkedin, ZoomIn, Copy, Check, MapPin } from 'lucide-react';
+import {
+  Download, User, Wrench, Briefcase, FolderOpen,
+  TestTube2, Mail, X, Linkedin, ZoomIn, Copy, Check, MapPin,
+} from 'lucide-react';
 import Image from 'next/image';
 import { usePageView, trackClick } from '@/hooks/useTracker';
 import { CVEmailModal } from '@/components/ui/CVEmailModal';
-import { Navigation } from '@/components/layout/Navigation';
 import { Footer } from '@/components/layout/Footer';
 import { About } from '@/components/sections/About';
 import { TechnicalSkills } from '@/components/sections/TechnicalSkills';
@@ -16,13 +18,18 @@ import { QAShowcase } from '@/components/sections/QAShowcase';
 import { ContactSection } from '@/components/sections/ContactSection';
 import { portfolioData } from '@/data/portfolio';
 
-const fadeUp = {
-  hidden: { opacity: 0, y: 20 },
-  visible: (i: number) => ({
-    opacity: 1, y: 0,
-    transition: { delay: i * 0.08, duration: 0.55, ease: [0.22, 1, 0.36, 1] as const },
-  }),
-};
+// ─── Nav menu definition ──────────────────────────────────────────────────────
+
+const NAV_CARDS = [
+  { id: 'about',      label: 'About Me',      icon: User,       desc: 'Profil & latar belakang profesional' },
+  { id: 'skills',     label: 'Skills',         icon: Wrench,     desc: 'Kemampuan teknis & keahlian' },
+  { id: 'experience', label: 'Riwayat Kerja',  icon: Briefcase,  desc: 'Pengalaman & perjalanan karier' },
+  { id: 'projects',   label: 'Projects',       icon: FolderOpen, desc: 'Portfolio project yang dikerjakan' },
+  { id: 'qa',         label: 'QA Testing',     icon: TestTube2,  desc: 'Workflow & pengalaman manual testing' },
+  { id: 'contact',    label: 'Contact',        icon: Mail,       desc: 'Hubungi saya' },
+];
+
+// ─── SVG icons ────────────────────────────────────────────────────────────────
 
 function InstagramIcon({ size = 16 }: { size?: number }) {
   return (
@@ -44,12 +51,15 @@ function WhatsAppIcon({ size = 18, color }: { size?: number; color?: string }) {
   );
 }
 
+// ─── Main component ───────────────────────────────────────────────────────────
+
 export default function Home() {
   const [showContactModal, setShowContactModal] = useState(false);
-  const [showPhotoModal, setShowPhotoModal] = useState(false);
-  const [showCVModal, setShowCVModal] = useState(false);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
-  const [openToWork, setOpenToWork] = useState(true);
+  const [showPhotoModal, setShowPhotoModal]     = useState(false);
+  const [showCVModal, setShowCVModal]           = useState(false);
+  const [copiedKey, setCopiedKey]               = useState<string | null>(null);
+  const [openToWork, setOpenToWork]             = useState(true);
+  const [activeSection, setActiveSection]       = useState<string | null>(null);
 
   usePageView();
 
@@ -58,6 +68,22 @@ export default function Home() {
       .then(r => r.json())
       .then(d => setOpenToWork(d.value === 'true'))
       .catch(() => {});
+  }, []);
+
+  // Track active section on scroll
+  useEffect(() => {
+    const ids = NAV_CARDS.map(c => c.id);
+    const observers = ids.map(id => {
+      const el = document.getElementById(id);
+      if (!el) return null;
+      const obs = new IntersectionObserver(
+        ([entry]) => { if (entry.isIntersecting) setActiveSection(id); },
+        { threshold: 0.3, rootMargin: '-80px 0px 0px 0px' }
+      );
+      obs.observe(el);
+      return obs;
+    });
+    return () => observers.forEach(o => o?.disconnect());
   }, []);
 
   const handleCopy = (text: string, key: string) => {
@@ -73,194 +99,222 @@ export default function Home() {
 
   return (
     <>
-      <Navigation />
+      {/* ══════════════════════════════════════════════════════════════════
+          HOMEPAGE — Photo left + Nav cards right
+      ══════════════════════════════════════════════════════════════════ */}
+      <main>
 
-      <main className="pt-16">
+        {/* ── HERO / LANDING ─────────────────────────────────────────────── */}
+        <section
+          id="hero"
+          className="min-h-screen flex items-center"
+          style={{ background: 'linear-gradient(150deg, #F5F7FB 0%, #EEF2F9 50%, #E8F0FE 100%)' }}
+        >
+          {/* Decorative blobs */}
+          <div className="absolute top-0 right-0 w-[500px] h-[500px] rounded-full pointer-events-none"
+            style={{ background: 'radial-gradient(circle, rgba(37,99,235,0.06) 0%, transparent 70%)', transform: 'translate(20%,-20%)' }} />
+          <div className="absolute bottom-0 left-0 w-[400px] h-[400px] rounded-full pointer-events-none"
+            style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.06) 0%, transparent 70%)', transform: 'translate(-20%,20%)' }} />
 
-        {/* ══ HERO ══════════════════════════════════════════════════════════ */}
-        <section id="hero" className="relative overflow-hidden min-h-[calc(100vh-64px)] flex items-center"
-          style={{ background: 'linear-gradient(160deg, #F5F7FB 0%, #EEF2F9 60%, #E8F0FE 100%)' }}>
+          <div className="relative w-full max-w-6xl mx-auto px-6 lg:px-8 py-12">
+            <div className="grid lg:grid-cols-[auto_1fr] gap-10 lg:gap-16 items-center">
 
-          {/* Subtle decorative circles */}
-          <div className="absolute top-0 right-0 w-96 h-96 rounded-full pointer-events-none"
-            style={{ background: 'radial-gradient(circle, rgba(37,99,235,0.07) 0%, transparent 70%)', transform: 'translate(30%, -30%)' }} />
-          <div className="absolute bottom-0 left-0 w-72 h-72 rounded-full pointer-events-none"
-            style={{ background: 'radial-gradient(circle, rgba(56,189,248,0.07) 0%, transparent 70%)', transform: 'translate(-30%, 30%)' }} />
-
-          <div className="relative w-full max-w-7xl mx-auto px-6 lg:px-8 py-6 lg:py-10">
-            <div className="grid lg:grid-cols-[55%_45%] gap-10 items-center">
-
-              {/* LEFT */}
-              <div className="flex flex-col items-start">
-
-                {/* Headline */}
-                <motion.h1 custom={0} initial="hidden" animate="visible" variants={fadeUp}
-                  className="text-4xl sm:text-5xl font-bold leading-[1.15] mb-4"
-                  style={{ color: '#17243A' }}>
-                  Turning Technical{' '}
-                  <span style={{
-                    background: 'linear-gradient(135deg, #2563EB 0%, #38BDF8 100%)',
-                    WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                  }}>Challenges</span>{' '}
-                  into Reliable{' '}
-                  <span style={{
-                    background: 'linear-gradient(135deg, #2563EB 0%, #38BDF8 100%)',
-                    WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
-                  }}>Digital Solutions.</span>
-                </motion.h1>
-
-                {/* Title */}
-                <motion.p custom={1} initial="hidden" animate="visible" variants={fadeUp}
-                  className="text-base font-semibold mb-2" style={{ color: '#2563EB' }}>
-                  IT Support · Technical Support · IT QA Specialist
-                </motion.p>
-
-                {/* Description */}
-                <motion.p custom={2} initial="hidden" animate="visible" variants={fadeUp}
-                  className="text-base leading-relaxed mb-6 max-w-lg" style={{ color: '#526176' }}>
-                  An IT professional with over 4 years of experience in technical support,
-                  troubleshooting, system implementation, software testing, quality assurance,
-                  and project handling.
-                </motion.p>
-
-                {/* Stats */}
-                <motion.div custom={3} initial="hidden" animate="visible" variants={fadeUp}
-                  className="flex gap-6 mb-6">
-                  {[
-                    { icon: Briefcase, value: '4+', label: 'Years Experience' },
-                    { icon: CheckCircle2, value: '9+', label: 'Projects Handled' },
-                  ].map(({ icon: Icon, value, label }) => (
-                    <div key={label} className="flex items-center gap-3">
-                      <div className="w-9 h-9 rounded-lg flex items-center justify-center shrink-0"
-                        style={{ background: 'rgba(37,99,235,0.08)', border: '1px solid rgba(37,99,235,0.15)' }}>
-                        <Icon size={16} style={{ color: '#2563EB' }} />
-                      </div>
-                      <div>
-                        <p className="text-xl font-bold leading-none" style={{ color: '#17243A' }}>{value}</p>
-                        <p className="text-xs mt-0.5" style={{ color: '#94A3B8' }}>{label}</p>
-                      </div>
+              {/* ── LEFT: Profile photo ───────────────────────────────── */}
+              <motion.div
+                initial={{ opacity: 0, x: -32 }}
+                animate={{ opacity: 1, x: 0 }}
+                transition={{ duration: 0.7, ease: [0.22, 1, 0.36, 1] }}
+                className="flex flex-col items-center gap-5"
+              >
+                {/* Photo */}
+                <div className="relative group cursor-pointer" onClick={() => setShowPhotoModal(true)}>
+                  {/* Soft ring */}
+                  <div className="absolute -inset-2 rounded-3xl opacity-60"
+                    style={{ background: 'linear-gradient(135deg, rgba(37,99,235,0.2), rgba(56,189,248,0.15))', filter: 'blur(8px)' }} />
+                  <div className="relative rounded-3xl overflow-hidden"
+                    style={{
+                      width: 260, height: 320,
+                      border: '2px solid rgba(37,99,235,0.15)',
+                      boxShadow: '0 12px 40px rgba(37,99,235,0.1)',
+                      background: '#F1F5F9',
+                    }}>
+                    <Image
+                      src="/images/profile.png"
+                      alt="Felik Kriswanto"
+                      fill
+                      className="object-cover transition-transform duration-500 group-hover:scale-105"
+                      style={{ objectPosition: 'center 10%' }}
+                      priority
+                    />
+                    {/* Zoom overlay */}
+                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity duration-200"
+                      style={{ background: 'rgba(17,36,58,0.2)' }}>
+                      <ZoomIn size={28} style={{ color: '#fff' }} />
                     </div>
-                  ))}
-                </motion.div>
+                  </div>
+                </div>
 
-                {/* CTA Buttons */}
-                <motion.div custom={4} initial="hidden" animate="visible" variants={fadeUp}
-                  className="flex flex-wrap gap-3 mb-6">
-                  <button onClick={() => scrollTo('projects')}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm text-white transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
-                    style={{ background: '#2563EB', boxShadow: '0 4px 14px rgba(37,99,235,0.3)' }}
+                {/* Name + title */}
+                <div className="text-center">
+                  <h1 className="text-xl font-bold" style={{ color: '#17243A' }}>Felik Kriswanto</h1>
+                  <p className="text-sm mt-1" style={{ color: '#2563EB' }}>IT Support · Technical Support · IT QA</p>
+                  {/* Status badge */}
+                  <div className="inline-flex items-center gap-1.5 mt-2 px-3 py-1 rounded-full"
+                    style={{
+                      background: openToWork ? 'rgba(22,163,74,0.08)' : 'rgba(100,116,139,0.08)',
+                      border: `1px solid ${openToWork ? 'rgba(22,163,74,0.2)' : 'rgba(100,116,139,0.2)'}`,
+                    }}>
+                    <span className="w-1.5 h-1.5 rounded-full"
+                      style={{ background: openToWork ? '#16A34A' : '#94A3B8' }} />
+                    <span className="text-xs font-semibold"
+                      style={{ color: openToWork ? '#16A34A' : '#94A3B8' }}>
+                      {openToWork ? 'Open to Opportunities' : 'Not Available'}
+                    </span>
+                  </div>
+                </div>
+
+                {/* Social + CV */}
+                <div className="flex flex-col items-center gap-2.5 w-full" style={{ maxWidth: 220 }}>
+                  <button
+                    onClick={() => setShowCVModal(true)}
+                    className="w-full flex items-center justify-center gap-2 py-2.5 rounded-xl text-sm font-semibold transition-all duration-200 hover:-translate-y-0.5"
+                    style={{ background: '#2563EB', color: '#fff', boxShadow: '0 4px 14px rgba(37,99,235,0.3)' }}
                     onMouseEnter={e => ((e.currentTarget as HTMLElement).style.background = '#1D4ED8')}
-                    onMouseLeave={e => ((e.currentTarget as HTMLElement).style.background = '#2563EB')}>
-                    <ArrowRight size={15} />
-                    Explore My Work
-                  </button>
-                  <button onClick={() => setShowCVModal(true)}
-                    className="inline-flex items-center gap-2 px-6 py-3 rounded-lg font-semibold text-sm transition-all duration-200 hover:-translate-y-0.5 active:scale-95"
-                    style={{ color: '#2563EB', border: '1.5px solid #2563EB', background: 'white' }}
-                    onMouseEnter={e => ((e.currentTarget as HTMLElement).style.background = 'rgba(37,99,235,0.05)')}
-                    onMouseLeave={e => ((e.currentTarget as HTMLElement).style.background = 'white')}>
+                    onMouseLeave={e => ((e.currentTarget as HTMLElement).style.background = '#2563EB')}
+                  >
                     <Download size={15} />
                     Download CV
                   </button>
+                  <div className="flex gap-3 w-full">
+                    <a href="https://www.linkedin.com/in/felik-kriswanto-2139561b6"
+                      target="_blank" rel="noopener noreferrer" onClick={() => trackClick('linkedin')}
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-medium transition-all duration-150"
+                      style={{ background: '#fff', border: '1px solid #E2E8F0', color: '#526176', textDecoration: 'none', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}
+                      onMouseEnter={e => ((e.currentTarget as HTMLElement).style.borderColor = '#2563EB')}
+                      onMouseLeave={e => ((e.currentTarget as HTMLElement).style.borderColor = '#E2E8F0')}>
+                      <Linkedin size={13} />LinkedIn
+                    </a>
+                    <a href="https://www.instagram.com/felik.kr20"
+                      target="_blank" rel="noopener noreferrer" onClick={() => trackClick('instagram')}
+                      className="flex-1 flex items-center justify-center gap-1.5 py-2 rounded-xl text-xs font-medium transition-all duration-150"
+                      style={{ background: '#fff', border: '1px solid #E2E8F0', color: '#526176', textDecoration: 'none', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}
+                      onMouseEnter={e => ((e.currentTarget as HTMLElement).style.borderColor = '#ec4899')}
+                      onMouseLeave={e => ((e.currentTarget as HTMLElement).style.borderColor = '#E2E8F0')}>
+                      <InstagramIcon size={13} />IG
+                    </a>
+                  </div>
+                </div>
+              </motion.div>
+
+              {/* ── RIGHT: Nav cards ──────────────────────────────────── */}
+              <div className="flex flex-col gap-3">
+
+                {/* Greeting text */}
+                <motion.div
+                  initial={{ opacity: 0, y: -16 }}
+                  animate={{ opacity: 1, y: 0 }}
+                  transition={{ duration: 0.5, delay: 0.15 }}
+                  className="mb-2"
+                >
+                  <p className="text-sm font-semibold uppercase tracking-widest mb-1" style={{ color: '#2563EB' }}>
+                    Portfolio
+                  </p>
+                  <h2 className="text-3xl sm:text-4xl font-bold leading-tight" style={{ color: '#17243A' }}>
+                    Selamat Datang di<br />
+                    <span style={{
+                      background: 'linear-gradient(135deg, #2563EB 0%, #38BDF8 100%)',
+                      WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
+                    }}>Portfolio Saya.</span>
+                  </h2>
+                  <p className="text-sm mt-2" style={{ color: '#526176' }}>
+                    Pilih kategori di bawah untuk melihat profil lengkap saya.
+                  </p>
                 </motion.div>
 
-                {/* Social links */}
-                <motion.div custom={5} initial="hidden" animate="visible" variants={fadeUp}
-                  className="flex items-center gap-5">
-                  <a href="https://www.linkedin.com/in/felik-kriswanto-2139561b6"
-                    target="_blank" rel="noopener noreferrer" onClick={() => trackClick('linkedin')}
-                    className="flex items-center gap-1.5 text-sm transition-colors duration-150"
-                    style={{ color: '#94A3B8', textDecoration: 'none' }}
-                    onMouseEnter={e => ((e.currentTarget as HTMLElement).style.color = '#2563EB')}
-                    onMouseLeave={e => ((e.currentTarget as HTMLElement).style.color = '#94A3B8')}>
-                    <Linkedin size={14} />LinkedIn
-                  </a>
-                  <a href="https://www.instagram.com/felik.kr20"
-                    target="_blank" rel="noopener noreferrer" onClick={() => trackClick('instagram')}
-                    className="flex items-center gap-1.5 text-sm transition-colors duration-150"
-                    style={{ color: '#94A3B8', textDecoration: 'none' }}
-                    onMouseEnter={e => ((e.currentTarget as HTMLElement).style.color = '#ec4899')}
-                    onMouseLeave={e => ((e.currentTarget as HTMLElement).style.color = '#94A3B8')}>
-                    <InstagramIcon size={14} />@felik.kr20
-                  </a>
-                </motion.div>
+                {/* Nav cards grid */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-3">
+                  {NAV_CARDS.map((card, i) => {
+                    const Icon = card.icon;
+                    const isActive = activeSection === card.id;
+                    return (
+                      <motion.button
+                        key={card.id}
+                        initial={{ opacity: 0, y: 20 }}
+                        animate={{ opacity: 1, y: 0 }}
+                        transition={{ duration: 0.4, delay: 0.2 + i * 0.07 }}
+                        onClick={() => scrollTo(card.id)}
+                        className="flex flex-col items-start gap-2.5 p-4 rounded-2xl text-left transition-all duration-200 group"
+                        style={{
+                          background: isActive ? 'rgba(37,99,235,0.08)' : '#fff',
+                          border: `1px solid ${isActive ? 'rgba(37,99,235,0.3)' : '#E2E8F0'}`,
+                          boxShadow: isActive
+                            ? '0 4px 16px rgba(37,99,235,0.12)'
+                            : '0 1px 4px rgba(0,0,0,0.04)',
+                          transform: 'translateY(0)',
+                        }}
+                        onMouseEnter={e => {
+                          const el = e.currentTarget as HTMLElement;
+                          el.style.transform = 'translateY(-2px)';
+                          el.style.boxShadow = '0 8px 24px rgba(37,99,235,0.1)';
+                          el.style.borderColor = 'rgba(37,99,235,0.25)';
+                        }}
+                        onMouseLeave={e => {
+                          const el = e.currentTarget as HTMLElement;
+                          el.style.transform = 'translateY(0)';
+                          el.style.boxShadow = isActive ? '0 4px 16px rgba(37,99,235,0.12)' : '0 1px 4px rgba(0,0,0,0.04)';
+                          el.style.borderColor = isActive ? 'rgba(37,99,235,0.3)' : '#E2E8F0';
+                        }}
+                      >
+                        {/* Icon */}
+                        <div className="w-9 h-9 rounded-xl flex items-center justify-center transition-all duration-200"
+                          style={{
+                            background: isActive ? '#2563EB' : 'rgba(37,99,235,0.08)',
+                          }}>
+                          <Icon size={17} style={{ color: isActive ? '#fff' : '#2563EB' }} />
+                        </div>
+                        {/* Label */}
+                        <div>
+                          <p className="text-sm font-bold leading-none mb-1"
+                            style={{ color: isActive ? '#2563EB' : '#17243A' }}>
+                            {card.label}
+                          </p>
+                          <p className="text-xs leading-tight" style={{ color: '#94A3B8' }}>
+                            {card.desc}
+                          </p>
+                        </div>
+                        {/* Active indicator */}
+                        {isActive && (
+                          <div className="absolute top-3 right-3 w-2 h-2 rounded-full"
+                            style={{ background: '#2563EB' }} />
+                        )}
+                      </motion.button>
+                    );
+                  })}
+                </div>
+
+                {/* Quick contact */}
+                <motion.button
+                  initial={{ opacity: 0 }}
+                  animate={{ opacity: 1 }}
+                  transition={{ delay: 0.7 }}
+                  onClick={() => setShowContactModal(true)}
+                  className="flex items-center justify-center gap-2 py-3 rounded-2xl text-sm font-semibold mt-1 transition-all duration-200 hover:-translate-y-0.5"
+                  style={{ background: '#17243A', color: '#fff', boxShadow: '0 4px 14px rgba(23,36,58,0.2)' }}
+                  onMouseEnter={e => ((e.currentTarget as HTMLElement).style.background = '#1E2D45')}
+                  onMouseLeave={e => ((e.currentTarget as HTMLElement).style.background = '#17243A')}
+                >
+                  <Mail size={15} />
+                  Hubungi Saya Langsung
+                </motion.button>
 
               </div>
-
-              {/* RIGHT — Photo + Info Card */}
-              <motion.div
-                initial={{ opacity: 0, x: 24 }}
-                animate={{ opacity: 1, x: 0 }}
-                transition={{ duration: 0.7, delay: 0.25, ease: [0.22, 1, 0.36, 1] as const }}
-                className="hidden lg:flex items-center justify-center gap-6"
-              >
-                {/* Photo frame */}
-                <div className="relative shrink-0">
-                  <div className="absolute -inset-1 rounded-2xl"
-                    style={{ background: 'linear-gradient(135deg, rgba(37,99,235,0.25), rgba(56,189,248,0.15))' }} />
-                  <div className="relative rounded-2xl overflow-hidden bg-slate-100 cursor-pointer group"
-                    style={{ width: 220, height: 280, boxShadow: '0 8px 32px rgba(37,99,235,0.1)' }}
-                    onClick={() => setShowPhotoModal(true)}>
-                    <Image src="/images/profile.png" alt="Felik Kriswanto" fill
-                      className="object-cover transition-transform duration-500 group-hover:scale-105"
-                      style={{ objectPosition: 'center 10%' }} priority />
-                    <div className="absolute inset-0 flex items-center justify-center opacity-0 group-hover:opacity-100 transition-opacity"
-                      style={{ background: 'rgba(17,36,58,0.2)' }}>
-                      <ZoomIn size={24} style={{ color: '#fff' }} />
-                    </div>
-                  </div>
-                </div>
-
-                {/* Info card */}
-                <div className="rounded-2xl p-5 flex flex-col gap-3.5"
-                  style={{ background: '#fff', border: '1px solid #E2E8F0', boxShadow: '0 4px 20px rgba(0,0,0,0.06)', width: 180, flexShrink: 0 }}>
-                  {[
-                    { label: 'Name', value: 'Felik Kriswanto' },
-                    { label: 'Role', value: 'IT Support\nIT QA Specialist' },
-                    { label: 'Location', value: 'Bekasi, Indonesia' },
-                    { label: 'Experience', value: '4+ Years' },
-                  ].map(({ label, value }) => (
-                    <div key={label}>
-                      <p className="text-xs font-semibold uppercase tracking-wide mb-0.5" style={{ color: '#94A3B8' }}>{label}</p>
-                      {value.split('\n').map((line, i) => (
-                        <p key={i} className="text-sm font-medium" style={{ color: '#17243A' }}>{line}</p>
-                      ))}
-                    </div>
-                  ))}
-                  {/* Availability */}
-                  <div className="pt-2" style={{ borderTop: '1px solid #E2E8F0' }}>
-                    <p className="text-xs font-semibold uppercase tracking-wide mb-1" style={{ color: '#94A3B8' }}>Status</p>
-                    <div className="flex items-center gap-1.5">
-                      <span className="w-2 h-2 rounded-full"
-                        style={{ background: openToWork ? '#16A34A' : '#94A3B8' }} />
-                      <span className="text-xs font-semibold"
-                        style={{ color: openToWork ? '#16A34A' : '#94A3B8' }}>
-                        {openToWork ? 'Open for hire' : 'Not available'}
-                      </span>
-                    </div>
-                  </div>
-                </div>
-              </motion.div>
-
-              {/* Mobile photo */}
-              <motion.div initial={{ opacity: 0, y: 16 }} animate={{ opacity: 1, y: 0 }}
-                transition={{ delay: 0.3 }}
-                className="lg:hidden flex justify-center -mt-6">
-                <div className="relative">
-                  <div className="absolute -inset-0.5 rounded-2xl"
-                    style={{ background: 'linear-gradient(135deg, rgba(37,99,235,0.3), rgba(56,189,248,0.2))' }} />
-                  <div className="relative rounded-2xl overflow-hidden bg-white" style={{ width: 160, height: 200 }}>
-                    <Image src="/images/profile.png" alt="Felik Kriswanto" fill
-                      className="object-cover object-top" priority />
-                  </div>
-                </div>
-              </motion.div>
-
             </div>
           </div>
         </section>
 
-        {/* ══ SECTIONS ══════════════════════════════════════════════════════ */}
+        {/* ══════════════════════════════════════════════════════════════════
+            SECTIONS
+        ══════════════════════════════════════════════════════════════════ */}
         <About data={portfolioData.personal} />
         <TechnicalSkills data={portfolioData.skillCategories} />
         <WorkExperience data={portfolioData.experiences} />
@@ -278,7 +332,8 @@ export default function Home() {
       <AnimatePresence>
         {showContactModal && (
           <>
-            <motion.div key="cb" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
+            <motion.div key="cb"
+              initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-40 cursor-pointer"
               style={{ background: 'rgba(17,24,39,0.5)', backdropFilter: 'blur(4px)' }}
               onClick={() => setShowContactModal(false)} />
@@ -296,7 +351,6 @@ export default function Home() {
                   style={{ color: '#94A3B8' }}><X size={16} /></button>
                 <h2 className="text-lg font-bold mb-1" style={{ color: '#17243A' }}>Hubungi Saya</h2>
                 <p className="text-sm mb-5" style={{ color: '#526176' }}>Pilih cara yang paling nyaman.</p>
-
                 <div className="flex flex-col gap-2.5">
                   {/* Email */}
                   <div className="flex items-center gap-3 p-3.5 rounded-xl"
@@ -314,8 +368,8 @@ export default function Home() {
                       </div>
                     </a>
                     <button onClick={() => handleCopy('felik103@gmail.com', 'email')}
-                      className="w-7 h-7 flex items-center justify-center rounded-lg transition-all"
-                      style={{ background: copiedKey === 'email' ? 'rgba(22,163,74,0.1)' : 'rgba(37,99,235,0.08)', color: copiedKey === 'email' ? '#16A34A' : '#2563EB', border: '1px solid currentColor', opacity: 0.5 }}>
+                      className="w-7 h-7 flex items-center justify-center rounded-lg"
+                      style={{ background: copiedKey === 'email' ? 'rgba(22,163,74,0.1)' : '#F1F5F9', color: copiedKey === 'email' ? '#16A34A' : '#94A3B8' }}>
                       {copiedKey === 'email' ? <Check size={12} /> : <Copy size={12} />}
                     </button>
                   </div>
@@ -335,8 +389,8 @@ export default function Home() {
                       </div>
                     </a>
                     <button onClick={() => handleCopy('+628997671236', 'wa')}
-                      className="w-7 h-7 flex items-center justify-center rounded-lg transition-all"
-                      style={{ background: copiedKey === 'wa' ? 'rgba(22,163,74,0.1)' : 'rgba(37,211,102,0.1)', color: copiedKey === 'wa' ? '#16A34A' : '#25d366', border: '1px solid currentColor', opacity: 0.5 }}>
+                      className="w-7 h-7 flex items-center justify-center rounded-lg"
+                      style={{ background: copiedKey === 'wa' ? 'rgba(22,163,74,0.1)' : '#F1F5F9', color: copiedKey === 'wa' ? '#16A34A' : '#94A3B8' }}>
                       {copiedKey === 'wa' ? <Check size={12} /> : <Copy size={12} />}
                     </button>
                   </div>
@@ -356,8 +410,8 @@ export default function Home() {
                       </div>
                     </a>
                     <button onClick={() => handleCopy('Bekasi Timur Regensi Blok F7 No 15, RT 02 RW 014, Kel. Cimuning, Kec. Mustika Jaya, Kota Bekasi 17155', 'alamat')}
-                      className="w-7 h-7 flex items-center justify-center rounded-lg transition-all"
-                      style={{ background: copiedKey === 'alamat' ? 'rgba(22,163,74,0.1)' : 'rgba(220,38,38,0.08)', color: copiedKey === 'alamat' ? '#16A34A' : '#DC2626', border: '1px solid currentColor', opacity: 0.5 }}>
+                      className="w-7 h-7 flex items-center justify-center rounded-lg"
+                      style={{ background: copiedKey === 'alamat' ? 'rgba(22,163,74,0.1)' : '#F1F5F9', color: copiedKey === 'alamat' ? '#16A34A' : '#94A3B8' }}>
                       {copiedKey === 'alamat' ? <Check size={12} /> : <Copy size={12} />}
                     </button>
                   </div>
@@ -374,7 +428,7 @@ export default function Home() {
           <>
             <motion.div key="pb" initial={{ opacity: 0 }} animate={{ opacity: 1 }} exit={{ opacity: 0 }}
               className="fixed inset-0 z-50 cursor-pointer"
-              style={{ background: 'rgba(17,24,39,0.8)', backdropFilter: 'blur(12px)' }}
+              style={{ background: 'rgba(17,24,39,0.85)', backdropFilter: 'blur(12px)' }}
               onClick={() => setShowPhotoModal(false)} />
             <motion.div key="pp"
               initial={{ opacity: 0, scale: 0.9 }} animate={{ opacity: 1, scale: 1 }} exit={{ opacity: 0, scale: 0.9 }}
