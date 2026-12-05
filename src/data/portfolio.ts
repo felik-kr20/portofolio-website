@@ -23,7 +23,7 @@ export interface PersonalInfo {
   title: string;
   tagline: string;
   bio: string;
-  aboutBio: string;
+  aboutBio: string[];
   highlights: Highlight[];
   profileImage: string;
   social: SocialLink[];
@@ -121,8 +121,11 @@ export const portfolioData: PortfolioData = {
     title: 'IT Support & Technical Support Specialist',
     tagline: 'Turning complex tech problems into seamless solutions.',
     bio: 'Profesional IT Support dengan pengalaman lebih dari 4 tahun dalam technical support, implementasi sistem, testing aplikasi, dan project handling. Terbiasa menjadi PIC project dan berkolaborasi lintas tim untuk memastikan sistem berjalan optimal.',
-    aboutBio:
-      'Saya Felik Kriswanto, lulusan S1 Teknik Informatika konsentrasi Networking dari STMIK Nusa Mandiri Jakarta dengan IPK 3,61. Saya memiliki rekam jejak yang solid dalam IT Service, mulai dari dukungan teknis end-user, implementasi dan testing aplikasi bisnis (HRMS, POS/Kasir, TMS, Website System), hingga menjadi PIC project di lingkungan enterprise. Saya dikenal sebagai pribadi yang teliti, komunikatif, dan adaptif\u2014selalu siap menghadapi tantangan teknologi baru dengan pendekatan yang terstruktur dan berorientasi pada solusi.',
+    aboutBio: [
+      'Saya merupakan profesional di bidang Teknologi Informasi dengan pengalaman lebih dari 4 tahun yang berawal dari bidang dukungan teknis dan berkembang ke implementasi sistem, pengujian aplikasi, hingga pengelolaan proyek teknologi informasi.',
+      'Sepanjang perjalanan karier, saya telah terlibat dalam berbagai aktivitas mulai dari menangani permasalahan teknis pengguna, melakukan instalasi dan konfigurasi perangkat, mendukung implementasi aplikasi bisnis seperti HRMS, POS/Kasir, TMS, dan sistem berbasis website, hingga melakukan pengujian aplikasi secara manual untuk memastikan kesesuaian fungsi dengan kebutuhan pengguna.',
+      'Seiring bertambahnya pengalaman, saya juga memperoleh tanggung jawab dalam penanganan dan koordinasi proyek, termasuk berkomunikasi dengan tim teknis maupun pengguna. Pengalaman tersebut membentuk kemampuan saya dalam menganalisis permasalahan, memahami kebutuhan sistem, beradaptasi dengan teknologi baru, serta memberikan solusi secara terstruktur dan efektif.',
+    ],
     highlights: [
       { label: 'Tahun Pengalaman', value: '4+', icon: 'Briefcase' },
       { label: 'Project Ditangani', value: '9+', icon: 'CheckCircle' },

@@ -21,12 +21,12 @@ import { portfolioData } from '@/data/portfolio';
 // ─── Nav menu definition ──────────────────────────────────────────────────────
 
 const NAV_CARDS = [
-  { id: 'about',      label: 'About Me',      icon: User,       desc: 'Profil & latar belakang profesional' },
-  { id: 'skills',     label: 'Skills',         icon: Wrench,     desc: 'Kemampuan teknis & keahlian' },
+  { id: 'about',      label: 'Tentang Saya',      icon: User,       desc: 'Profil & latar belakang profesional' },
+  { id: 'skills',     label: 'Keahlian',         icon: Wrench,     desc: 'Kemampuan teknis & keahlian' },
   { id: 'experience', label: 'Riwayat Kerja',  icon: Briefcase,  desc: 'Pengalaman & perjalanan karier' },
-  { id: 'projects',   label: 'Projects',       icon: FolderOpen, desc: 'Portfolio project yang dikerjakan' },
-  { id: 'qa',         label: 'QA Testing',     icon: TestTube2,  desc: 'Workflow & pengalaman manual testing' },
-  { id: 'contact',    label: 'Contact',        icon: Mail,       desc: 'Hubungi saya' },
+  { id: 'projects',   label: 'Projek',       icon: FolderOpen, desc: 'Portfolio project yang dikerjakan' },
+  { id: 'qa',         label: 'Pengujian Aplikasi (QA)',     icon: TestTube2,  desc: 'Alur kerja dan pengalaman dalam pengujian aplikasi secara manual' },
+  { id: 'contact',    label: 'Kontak',        icon: Mail,       desc: 'Hubungi saya' },
 ];
 
 // ─── SVG icons ────────────────────────────────────────────────────────────────
@@ -250,7 +250,7 @@ export default function Home() {
                       style={{ background: openToWork ? '#16A34A' : '#94A3B8' }} />
                     <span className="text-xs font-semibold"
                       style={{ color: openToWork ? '#16A34A' : '#94A3B8' }}>
-                      {openToWork ? 'Open to Opportunities' : 'Not Available'}
+                      {openToWork ? 'Terbuka untuk Peluang Karier' : 'Not Available'}
                     </span>
                   </div>
                 </div>
@@ -282,7 +282,7 @@ export default function Home() {
                       style={{ background: '#fff', border: '1px solid #E2E8F0', color: '#526176', textDecoration: 'none', boxShadow: '0 1px 4px rgba(0,0,0,0.04)' }}
                       onMouseEnter={e => ((e.currentTarget as HTMLElement).style.borderColor = '#ec4899')}
                       onMouseLeave={e => ((e.currentTarget as HTMLElement).style.borderColor = '#E2E8F0')}>
-                      <InstagramIcon size={13} />IG
+                      <InstagramIcon size={13} />Intagram
                     </a>
                   </div>
                 </div>
@@ -308,9 +308,7 @@ export default function Home() {
                       WebkitBackgroundClip: 'text', WebkitTextFillColor: 'transparent', backgroundClip: 'text',
                     }}>Portfolio Saya.</span>
                   </h2>
-                  <p className="text-sm mt-2" style={{ color: '#526176' }}>
-                    Pilih kategori di bawah untuk melihat profil lengkap saya.
-                  </p>
+                  
                 </motion.div>
 
                 {/* Nav cards grid */}

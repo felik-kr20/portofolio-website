@@ -90,7 +90,14 @@ export function About({ data }: AboutProps) {
 
             <motion.div variants={fadeUp}>
               <p className="text-xs font-semibold uppercase tracking-widest mb-2" style={{ color: '#94A3B8' }}>Professional Summary</p>
-              <p className="text-base leading-relaxed" style={{ color: '#526176' }}>{data.aboutBio}</p>
+              <div className="flex flex-col gap-3">
+                {Array.isArray(data.aboutBio)
+                  ? data.aboutBio.map((para, i) => (
+                      <p key={i} className="text-base leading-relaxed" style={{ color: '#526176' }}>{para}</p>
+                    ))
+                  : <p className="text-base leading-relaxed" style={{ color: '#526176' }}>{data.aboutBio}</p>
+                }
+              </div>
             </motion.div>
 
             <motion.div variants={fadeUp}>
